@@ -6,3 +6,13 @@ export const LoginSchema = z.object({
 });
 
 export type LoginSchemaType = z.infer<typeof LoginSchema>;
+
+export const EditLoanSchema = z.object({
+  monto_prestado: z.number().positive({ message: "El monto debe ser un número positivo." }),
+  pago_quincenal: z.number().positive({ message: "El pago debe ser un número positivo." }),
+  estatus: z.enum(["activo", "pagado", "atrasado"], {
+    errorMap: () => ({ message: "Por favor, selecciona un estado válido." }),
+  }),
+});
+
+export type EditLoanSchemaType = z.infer<typeof EditLoanSchema>;
