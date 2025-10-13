@@ -4,6 +4,7 @@ import * as React from "react"
 import {
   ColumnDef,
   ColumnFiltersState,
+  Row,
   SortingState,
   flexRender,
   getCoreRowModel,
@@ -25,19 +26,22 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import type { Loan } from "@/lib/types"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   title?: string
   description?: string
+  onUpdateLoan?: (loan: TData) => void;
 }
 
-export function ClientsTable<TData, TValue>({
+export function ClientsTable<TData extends Loan, TValue>({
   columns,
   data,
   title = "Clientes",
   description = "Administra y visualiza todos tus clientes.",
+  onUpdateLoan,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -57,6 +61,13 @@ export function ClientsTable<TData, TValue>({
       sorting,
       columnFilters,
     },
+    meta: {
+      updateData: (rowIndex: number, columnId: string, value: any) => {
+        // This is a tanstack-table feature to update data in-place
+        // We'll use our own onUpdateLoan for simplicity now
+      },
+      onUpdateLoan: onUpdateLoan
+    }
   })
 
   return (

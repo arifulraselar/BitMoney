@@ -21,6 +21,14 @@ export default function AdminClientsPage() {
     fetchLoans();
   }, []);
 
+  const handleUpdateLoan = (updatedLoan: Loan) => {
+    setLoans((prevLoans) =>
+      prevLoans.map((loan) =>
+        loan.id === updatedLoan.id ? updatedLoan : loan
+      )
+    );
+  };
+
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
@@ -37,6 +45,7 @@ export default function AdminClientsPage() {
       <ClientsTable 
         columns={columns} 
         data={loans}
+        onUpdateLoan={handleUpdateLoan}
         title="Todos los Clientes"
         description="Una lista completa de todos los clientes y sus préstamos."
       />

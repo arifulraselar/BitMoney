@@ -28,18 +28,19 @@ interface DataTableRowActionsProps<TData> {
   row: Row<TData>
 }
 
-export function DataTableRowActions<TData>({
+export function DataTableRowActions<TData extends Loan>({
   row,
 }: DataTableRowActionsProps<TData>) {
-  const loan = row.original as Loan
+  const loan = row.original;
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
+  // The 'table' object is available on the row's context
+  const onUpdateLoan = (row.getContext().table.options.meta as any)?.onUpdateLoan;
+
   const handleUpdate = (updatedLoan: Loan) => {
-    // In a real app, you'd trigger a re-fetch or update the state in a parent component.
-    // For this mock-up, we can just log it and close the dialog.
-    console.log("Loan updated (in mock):", updatedLoan);
-    // Here you would typically call a function passed via props to update the main `loans` state.
-    // For example: `props.onUpdateLoan(updatedLoan)`
+    if (onUpdateLoan) {
+      onUpdateLoan(updatedLoan);
+    }
     setIsEditDialogOpen(false);
   }
 
