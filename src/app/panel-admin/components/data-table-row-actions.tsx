@@ -35,7 +35,9 @@ export function DataTableRowActions<TData extends Loan>({
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   // The 'table' object is available on the row's context
-  const onUpdateLoan = (row.getContext().table.options.meta as any)?.onUpdateLoan;
+  const table = row.getContext().table;
+  const onUpdateLoan = (table.options.meta as any)?.onUpdateLoan;
+
 
   const handleUpdate = (updatedLoan: Loan) => {
     if (onUpdateLoan) {

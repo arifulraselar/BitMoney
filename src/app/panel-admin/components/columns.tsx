@@ -91,6 +91,8 @@ export const columns: ColumnDef<Loan>[] = [
   },
   {
     id: "actions",
-    cell: ({ row }) => <DataTableRowActions row={row} />,
+    cell: ({ row, table }) => {
+        return <DataTableRowActions row={row} />
+    }
   },
 ]

@@ -62,11 +62,7 @@ export function ClientsTable<TData extends Loan, TValue>({
       columnFilters,
     },
     meta: {
-      updateData: (rowIndex: number, columnId: string, value: any) => {
-        // This is a tanstack-table feature to update data in-place
-        // We'll use our own onUpdateLoan for simplicity now
-      },
-      onUpdateLoan: onUpdateLoan
+        onUpdateLoan, // Make the function available in the table's meta
     }
   })
 
