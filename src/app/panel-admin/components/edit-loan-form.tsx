@@ -37,7 +37,7 @@ export function EditLoanForm({ loan, onSave, onCancel }: EditLoanFormProps) {
         resolver: zodResolver(EditLoanSchema),
         defaultValues: {
             monto_prestado: loan.monto_prestado,
-            pago_quincenal: loan.pago_quincenal,
+            pago_quincenal: loan.pago_quincenal ?? 0,
             estatus: loan.estatus,
         }
     })
@@ -65,7 +65,7 @@ export function EditLoanForm({ loan, onSave, onCancel }: EditLoanFormProps) {
                         <FormItem>
                             <FormLabel>Monto Prestado</FormLabel>
                             <FormControl>
-                                <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value))}/>
+                                <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)}/>
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -78,7 +78,7 @@ export function EditLoanForm({ loan, onSave, onCancel }: EditLoanFormProps) {
                         <FormItem>
                             <FormLabel>Pago Quincenal</FormLabel>
                             <FormControl>
-                               <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value))}/>
+                               <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)}/>
                             </FormControl>
                             <FormMessage />
                         </FormItem>

@@ -18,7 +18,7 @@ export type Loan = {
   clienteEmail:string;
   empresa: string;
   monto_prestado: number;
-  pago_quincenal: number;
+  pago_quincenal?: number;
   total_a_pagar: number;
   saldo_restante: number;
   progreso_porcentaje: number;
