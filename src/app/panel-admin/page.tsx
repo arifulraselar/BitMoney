@@ -36,7 +36,12 @@ export default function AdminDashboardPage() {
         Dashboard de Administrador
       </h1>
       <SummaryCards loans={loans} />
-      <ClientsTable columns={columns} data={loans} />
+      <ClientsTable 
+        columns={columns} 
+        data={loans}
+        title="Clientes Recientes"
+        description="Un resumen de los préstamos y clientes más recientes."
+      />
     </div>
   );
 }

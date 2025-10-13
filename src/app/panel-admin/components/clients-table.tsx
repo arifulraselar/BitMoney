@@ -29,11 +29,15 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  title?: string
+  description?: string
 }
 
 export function ClientsTable<TData, TValue>({
   columns,
   data,
+  title = "Clientes",
+  description = "Administra y visualiza todos tus clientes.",
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -60,8 +64,8 @@ export function ClientsTable<TData, TValue>({
       <CardHeader>
         <div className="flex items-center justify-between">
             <div>
-                <CardTitle>Clientes Recientes</CardTitle>
-                <CardDescription>Un resumen de los préstamos actuales.</CardDescription>
+                <CardTitle>{title}</CardTitle>
+                <CardDescription>{description}</CardDescription>
             </div>
             <Button>
                 <PlusCircle className="mr-2 h-4 w-4" />
