@@ -41,6 +41,7 @@ export default function LoginPage() {
       if (user.role === 'admin') {
         router.push("/panel-admin");
       } else {
+        // Find a loan for the client to redirect to the client panel
         router.push("/panel-cliente");
       }
 

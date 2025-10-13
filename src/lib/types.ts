@@ -15,6 +15,8 @@ export type Loan = {
   id: string;
   userId: string;
   clienteNombre: string;
+  clienteEmail: string;
+  empresa: string;
   monto_prestado: number;
   pago_quincenal: number;
   total_a_pagar: number;

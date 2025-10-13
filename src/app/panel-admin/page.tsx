@@ -33,7 +33,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="font-headline text-3xl font-semibold text-foreground">
-        Panel de Administrador
+        Dashboard de Administrador
       </h1>
       <SummaryCards loans={loans} />
       <ClientsTable columns={columns} data={loans} />

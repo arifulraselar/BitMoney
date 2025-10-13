@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -59,7 +59,10 @@ export function ClientsTable<TData, TValue>({
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-            <CardTitle>Clientes / Préstamos</CardTitle>
+            <div>
+                <CardTitle>Clientes Recientes</CardTitle>
+                <CardDescription>Un resumen de los préstamos actuales.</CardDescription>
+            </div>
             <Button>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Agregar Cliente

@@ -5,7 +5,7 @@ import { ArrowUpDown } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { formatCurrency } from "@/lib/utils"
+import { formatCurrency, formatDate } from "@/lib/utils"
 import type { Loan } from "@/lib/types"
 
 import { DataTableRowActions } from "./data-table-row-actions"
@@ -37,6 +37,30 @@ export const columns: ColumnDef<Loan>[] = [
         </Button>
       )
     },
+    cell: ({ row }) => {
+      const loan = row.original as Loan;
+      return (
+        <div>
+          <div className="font-medium">{loan.clienteNombre}</div>
+          <div className="text-sm text-muted-foreground">{loan.clienteEmail}</div>
+        </div>
+      )
+    }
+  },
+  {
+    accessorKey: "empresa",
+    header: "Empresa",
+  },
+  {
+    accessorKey: "estatus",
+    header: "Estatus del Préstamo",
+    cell: ({ row }) => (
+      <div className="capitalize">
+        <Badge variant={getStatusVariant(row.getValue("estatus"))}>
+            {row.getValue("estatus")}
+        </Badge>
+      </div>
+    ),
   },
   {
     accessorKey: "monto_prestado",
@@ -46,7 +70,7 @@ export const columns: ColumnDef<Loan>[] = [
             variant="ghost"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             >
-            Monto Prestado
+            Monto
             <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
         </div>
@@ -57,33 +81,13 @@ export const columns: ColumnDef<Loan>[] = [
     },
   },
   {
-    accessorKey: "saldo_restante",
-    header: ({ column }) => (
-        <div className="text-right">
-            <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            >
-            Saldo Restante
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-        </div>
-    ),
+    accessorKey: "proximo_pago",
+    header: "Próximo Pago",
     cell: ({ row }) => {
-      const amount = parseFloat(row.getValue("saldo_restante"))
-      return <div className="text-right font-medium">{formatCurrency(amount)}</div>
-    },
-  },
-  {
-    accessorKey: "estatus",
-    header: "Estatus",
-    cell: ({ row }) => (
-      <div className="capitalize">
-        <Badge variant={getStatusVariant(row.getValue("estatus"))}>
-            {row.getValue("estatus")}
-        </Badge>
-      </div>
-    ),
+      const loan = row.original as Loan;
+      if (loan.estatus === 'pagado') return <div className="text-center">-</div>;
+      return <div>{formatDate(loan.proximo_pago)}</div>
+    }
   },
   {
     id: "actions",
