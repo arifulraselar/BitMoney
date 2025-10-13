@@ -4,21 +4,27 @@ import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { getClientLoan } from "@/lib/data";
-import type { Loan } from "@/lib/types";
+import type { Loan, LoanAmortization } from "@/lib/types";
 import { LoanDetails } from "./components/loan-details";
 import { PaymentHistory } from "./components/payment-history";
+import { LoanSummary } from "./components/loan-summary";
+import { AmortizationTable } from "./components/amortization-table";
+import { Logo } from "@/components/icons/logo";
 
 export default function ClientDashboardPage() {
   const { user } = useAuth();
   const [loan, setLoan] = useState<Loan | null>(null);
+  const [amortization, setAmortization] = useState<LoanAmortization[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (user) {
       const fetchLoanData = async () => {
         setLoading(true);
-        const loanData = await getClientLoan(user.uid);
+        // In a real app, this would fetch from Firestore based on user.uid
+        const { loanData, amortizationData } = await getClientLoan(user.uid);
         setLoan(loanData);
+        setAmortization(amortizationData);
         setLoading(false);
       };
       fetchLoanData();
@@ -45,11 +51,25 @@ export default function ClientDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-headline text-3xl font-semibold text-foreground">
-        Resumen de tu Préstamo
-      </h1>
+      <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <Logo className="h-10 w-10 text-primary" />
+          <div>
+            <h1 className="font-headline text-xl font-bold text-foreground">
+              Panel de Control de Préstamo de Nómina
+            </h1>
+            <p className="text-sm text-muted-foreground">Resumen detallado de tu préstamo actual.</p>
+          </div>
+        </div>
+        <div className="text-right text-sm">
+          <p className="font-medium text-foreground">Cliente: {loan.clienteNombre}</p>
+          <p className="text-muted-foreground">ID Préstamo: {loan.id.toUpperCase()}</p>
+        </div>
+      </header>
+
+      <LoanSummary loan={loan} />
       <LoanDetails loan={loan} />
-      <PaymentHistory loan={loan} />
+      <AmortizationTable data={amortization} />
     </div>
   );
 }

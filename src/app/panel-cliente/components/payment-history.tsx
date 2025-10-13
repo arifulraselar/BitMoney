@@ -42,7 +42,7 @@ export function PaymentHistory({ loan }: PaymentHistoryProps) {
           </TableHeader>
           <TableBody>
             {loan.historial_pagos.length > 0 ? (
-              loan.historial_pagos.map((payment) => (
+              loan.historial_pagos.slice().reverse().map((payment) => (
                 <TableRow key={payment.id}>
                   <TableCell>{formatDate(payment.fecha)}</TableCell>
                   <TableCell className="text-right font-medium">

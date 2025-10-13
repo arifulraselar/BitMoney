@@ -1,25 +1,44 @@
-import type { Loan, Payment, User } from "./types";
+import type { Loan, Payment, LoanAmortization } from "./types";
 
 const mockPayments: Payment[] = [
   { id: 'pay1', fecha: '2024-05-15T12:00:00Z', monto: 250, folio: 'PAY-001' },
   { id: 'pay2', fecha: '2024-05-30T12:00:00Z', monto: 250, folio: 'PAY-002' },
+  { id: 'pay3', fecha: '2024-06-15T12:00:00Z', monto: 250, folio: 'PAY-003' },
 ];
+
+const mockAmortization: LoanAmortization[] = [
+    { pago_numero: 1, fecha_limite: '2024-05-15', monto: 250, interes: 22.92, capital: 227.08, saldo_restante: 4772.92, estatus: 'Pagado' },
+    { pago_numero: 2, fecha_limite: '2024-05-30', monto: 250, interes: 21.82, capital: 228.18, saldo_restante: 4544.74, estatus: 'Pagado' },
+    { pago_numero: 3, fecha_limite: '2024-06-15', monto: 250, interes: 20.78, capital: 229.22, saldo_restante: 4315.52, estatus: 'Pagado' },
+    { pago_numero: 4, fecha_limite: '2024-06-30', monto: 250, interes: 19.73, capital: 230.27, saldo_restante: 4085.25, estatus: 'Pendiente' },
+    { pago_numero: 5, fecha_limite: '2024-07-15', monto: 250, interes: 18.68, capital: 231.32, saldo_restante: 3853.93, estatus: 'Programado' },
+    { pago_numero: 6, fecha_limite: '2024-07-30', monto: 250, interes: 17.62, capital: 232.38, saldo_restante: 3621.55, estatus: 'Programado' },
+    { pago_numero: 7, fecha_limite: '2024-08-15', monto: 250, interes: 16.56, capital: 233.44, saldo_restante: 3388.11, estatus: 'Programado' },
+    { pago_numero: 8, fecha_limite: '2024-08-30', monto: 250, interes: 15.49, capital: 234.51, saldo_restante: 3153.60, estatus: 'Programado' },
+    { pago_numero: 9, fecha_limite: '2024-09-15', monto: 250, interes: 14.42, capital: 235.58, saldo_restante: 2918.02, estatus: 'Programado' },
+    { pago_numero: 10, fecha_limite: '2024-09-30', monto: 250, interes: 13.34, capital: 236.66, saldo_restante: 2681.36, estatus: 'Programado' },
+    { pago_numero: 11, fecha_limite: '2024-10-15', monto: 250, interes: 12.26, capital: 237.74, saldo_restante: 2443.62, estatus: 'Programado' },
+    { pago_numero: 12, fecha_limite: '2024-10-30', monto: 250, interes: 11.16, capital: 238.84, saldo_restante: 2204.78, estatus: 'Programado' },
+];
+
 
 const mockLoans: Loan[] = [
   {
-    id: 'loan1',
-    userId: 'client1',
-    clienteNombre: 'Juan Pérez',
-    clienteEmail: 'juan.perez@example.com',
+    id: 'BM-98765',
+    userId: 'cliente@bitmoney.com', // Ana Sofia Gutierrez
+    clienteNombre: 'Ana Sofía Gutiérrez',
+    clienteEmail: 'cliente@bitmoney.com',
     empresa: 'Tech Solutions Inc.',
     monto_prestado: 5000,
     pago_quincenal: 250,
     total_a_pagar: 6000,
-    saldo_restante: 5500,
-    progreso_porcentaje: 8.33,
+    saldo_restante: 4315.52,
+    progreso_porcentaje: (3 / 12) * 100, // 3 de 12 pagos
     estatus: 'activo',
-    proximo_pago: '2024-06-15T12:00:00Z',
+    proximo_pago: '2024-06-30T12:00:00Z',
     historial_pagos: mockPayments,
+    tasa_interes_anual: 5.5,
+    quincenas_restantes: 9
   },
   {
     id: 'loan2',
@@ -35,8 +54,10 @@ const mockLoans: Loan[] = [
     estatus: 'atrasado',
     proximo_pago: '2024-06-05T12:00:00Z',
     historial_pagos: [
-        { id: 'pay3', fecha: '2024-05-20T12:00:00Z', monto: 500, folio: 'PAY-003' },
+        { id: 'pay-temp', fecha: '2024-05-20T12:00:00Z', monto: 500, folio: 'PAY-003' },
     ],
+    tasa_interes_anual: 5.5,
+    quincenas_restantes: 22
   },
    {
     id: 'loan3',
@@ -52,13 +73,14 @@ const mockLoans: Loan[] = [
     estatus: 'pagado',
     proximo_pago: new Date(0).toISOString(),
     historial_pagos: [],
+    tasa_interes_anual: 5.5,
+    quincenas_restantes: 0
   },
 ];
 
 const mockUsers: { [key: string]: { role: 'admin' | 'client' } } = {
   'admin@bitmoney.com': { role: 'admin' },
   'cliente@bitmoney.com': { role: 'client' },
-  'juan.perez@example.com': { role: 'client' },
 };
 
 // Simulate fetching user role
@@ -68,7 +90,8 @@ export const getUserRole = async (email: string): Promise<'admin' | 'client' | n
   if (mockUsers[email]) {
     return mockUsers[email].role;
   }
-  if (email.includes('cliente')) return 'client';
+  // Allow any other email to be a client for testing purposes
+  if (email) return 'client';
   return null;
 };
 
@@ -80,16 +103,21 @@ export const getAdminLoans = async (): Promise<Loan[]> => {
 };
 
 // Simulate fetching a specific client's loan
-export const getClientLoan = async (userId: string): Promise<Loan | null> => {
+export const getClientLoan = async (userId: string): Promise<{ loanData: Loan | null; amortizationData: LoanAmortization[] }> => {
   console.log(`Fetching loan for user ${userId}`);
   await new Promise(resolve => setTimeout(resolve, 1000));
-  // In a real app, you'd query Firestore: where("userId", "==", userId)
-  // For this mock, we find by email.
+  
+  // Find loan by user's email which acts as ID in mock setup
   const loan = mockLoans.find(l => l.clienteEmail === userId);
-  if(loan) return loan;
-
-  if (userId === 'cliente@bitmoney.com') {
-      return mockLoans[0];
+  
+  if (loan) {
+    // If the specific client loan is found, return its data and the mock amortization
+    if (loan.id === 'BM-98765') {
+      return { loanData: loan, amortizationData: mockAmortization };
+    }
+    // For other clients, return loan data but empty amortization
+    return { loanData: loan, amortizationData: [] };
   }
-  return null;
+
+  return { loanData: null, amortizationData: [] };
 };

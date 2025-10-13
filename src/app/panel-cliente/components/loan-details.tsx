@@ -5,85 +5,73 @@ import { Progress } from "@/components/ui/progress";
 import type { Loan } from "@/lib/types";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { DollarSign, Calendar, Landmark, CalendarCheck2 } from "lucide-react";
+import { DollarSign, Calendar, Landmark, CalendarCheck2, Banknote, Percent, PiggyBank, CalendarClock } from "lucide-react";
 
 interface LoanDetailsProps {
   loan: Loan;
 }
 
 export function LoanDetails({ loan }: LoanDetailsProps) {
-  const getStatusVariant = (status: Loan['estatus']) => {
-    switch (status) {
-      case 'activo':
-        return 'default';
-      case 'pagado':
-        return 'secondary';
-      case 'atrasado':
-        return 'destructive';
-      default:
-        return 'outline';
-    }
-  };
+  
+  const totalQuincenas = loan.historial_pagos.length + loan.quincenas_restantes;
+  const quincenasPagadas = loan.historial_pagos.length;
 
-  const metrics = [
+  const progressMetrics = [
     {
-      title: "Monto Prestado",
-      value: formatCurrency(loan.monto_prestado),
-      icon: DollarSign,
+        title: "Saldo Pagado",
+        value: formatCurrency(loan.total_a_pagar - loan.saldo_restante),
+        icon: PiggyBank
     },
     {
-      title: "Pago Quincenal",
-      value: formatCurrency(loan.pago_quincenal),
-      icon: Calendar,
+        title: "Saldo Restante",
+        value: formatCurrency(loan.saldo_restante),
+        icon: Banknote
     },
     {
-      title: "Total a Pagar",
-      value: formatCurrency(loan.total_a_pagar),
-      icon: Landmark,
+        title: "Próximo Pago",
+        value: loan.estatus === 'pagado' ? 'N/A' : formatDate(loan.proximo_pago),
+        icon: CalendarClock
     },
     {
-      title: "Próximo Pago",
-      value: loan.estatus === 'pagado' ? 'N/A' : formatDate(loan.proximo_pago),
-      icon: CalendarCheck2,
-    },
-  ];
+        title: "Total Quincenas",
+        value: totalQuincenas,
+        icon: Calendar
+    }
+  ]
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {metrics.map((metric) => (
-          <Card key={metric.title}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {metric.title}
-              </CardTitle>
-              <metric.icon className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-foreground">{metric.value}</div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             <span>Progreso del Préstamo</span>
-            <Badge variant={getStatusVariant(loan.estatus)} className="capitalize">{loan.estatus}</Badge>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2">
-          <Progress value={loan.progreso_porcentaje} className="w-full" />
-          <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">
-              {formatCurrency(loan.total_a_pagar - loan.saldo_restante)} pagado
-            </span>
-            <span className="text-foreground font-medium">
-              {loan.progreso_porcentaje.toFixed(2)}% completado
-            </span>
+        <CardContent className="space-y-4">
+          <div>
+            <Progress value={loan.progreso_porcentaje} className="w-full" />
+            <div className="mt-2 flex justify-between text-sm">
+                <span className="text-muted-foreground">
+                    Pagado {quincenasPagadas} de {totalQuincenas} quincenas
+                </span>
+                <span className="text-foreground font-medium">
+                {loan.progreso_porcentaje.toFixed(2)}% completado
+                </span>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4 pt-4 md:grid-cols-4">
+            {progressMetrics.map(metric => (
+                <div key={metric.title} className="flex items-start gap-3">
+                    <div className="rounded-md bg-muted p-2">
+                        <metric.icon className="h-5 w-5 text-muted-foreground"/>
+                    </div>
+                    <div>
+                        <p className="text-xs text-muted-foreground">{metric.title}</p>
+                        <p className="text-base font-bold text-foreground">{metric.value}</p>
+                    </div>
+                </div>
+            ))}
           </div>
         </CardContent>
       </Card>
-    </div>
   );
 }
