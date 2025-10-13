@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Row } from "@tanstack/react-table"
+import { Row, Table } from "@tanstack/react-table"
 import { MoreHorizontal } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -26,16 +26,17 @@ import { EditLoanForm } from "./edit-loan-form"
 
 interface DataTableRowActionsProps<TData> {
   row: Row<TData>
+  table: Table<TData>
 }
 
 export function DataTableRowActions<TData extends Loan>({
   row,
+  table,
 }: DataTableRowActionsProps<TData>) {
   const loan = row.original;
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
-  // The 'table' object is available on the row's context
-  const table = row.getContext().table;
+  // The 'table' object is available via props and its meta object has our function
   const onUpdateLoan = (table.options.meta as any)?.onUpdateLoan;
 
 
