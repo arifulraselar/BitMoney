@@ -54,19 +54,17 @@ export function DashboardLayout({ children, navItems }: DashboardLayoutProps) {
         <SidebarHeader>
           <div className="flex h-10 items-center gap-2 font-headline text-lg font-semibold text-primary">
             <Logo className="h-8 w-8" />
-            <span className="duration-200 group-data-[collapsible=icon]:opacity-0">BitMoney</span>
+            <span className="duration-200 group-data-[collapsible=icon]:opacity-0">Bitmoney.mx</span>
           </div>
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
             {navItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} passHref>
-                  <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
-                    <div>
-                      <item.icon />
-                      <span>{item.label}</span>
-                    </div>
+                <Link href={item.href}>
+                  <SidebarMenuButton isActive={pathname === item.href} tooltip={item.label}>
+                    <item.icon />
+                    <span>{item.label}</span>
                   </SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>

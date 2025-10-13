@@ -35,7 +35,7 @@ export default function LoginPage() {
       const user = await signIn(data);
       toast({
         title: "Inicio de sesión exitoso",
-        description: "Bienvenido a BitMoney.",
+        description: "Bienvenido a Bitmoney.mx.",
       });
 
       if (user.role === 'admin') {
@@ -66,7 +66,7 @@ export default function LoginPage() {
             <Logo />
           </div>
           <CardTitle className="font-headline text-2xl text-foreground">
-            Bienvenido a BitMoney
+            Bienvenido a Bitmoney.mx
           </CardTitle>
           <CardDescription className="text-muted-foreground">
             Ingresa tus credenciales para acceder a tu panel.

@@ -26,7 +26,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // This is a mock implementation.
     // Replace with onAuthStateChanged for real Firebase auth.
     const unsubscribe = () => {
-        const storedUser = localStorage.getItem("bitmoney_user");
+        const storedUser = localStorage.getItem("bitmoney_mx_user");
         if (storedUser) {
             const parsedUser = JSON.parse(storedUser);
             setUser(parsedUser);
@@ -73,7 +73,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         setUser(mockUser);
         setRole(userRole);
-        localStorage.setItem("bitmoney_user", JSON.stringify(mockUser));
+        localStorage.setItem("bitmoney_mx_user", JSON.stringify(mockUser));
         return mockUser;
     } catch(error) {
         console.error("Sign in failed:", error);
@@ -105,7 +105,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // This is a mock sign-out.
     setUser(null);
     setRole(null);
-    localStorage.removeItem("bitmoney_user");
+    localStorage.removeItem("bitmoney_mx_user");
     setLoading(false);
 
     // To use real Firebase Auth, uncomment the following:

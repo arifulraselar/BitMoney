@@ -42,7 +42,7 @@ export default function ClientDashboardPage() {
   if (!loan) {
     return (
       <div className="flex h-full flex-col items-center justify-center text-center">
-          <h1 className="font-headline text-2xl text-foreground">Bienvenido a BitMoney</h1>
+          <h1 className="font-headline text-2xl text-foreground">Bienvenido a Bitmoney.mx</h1>
           <p className="mt-2 text-muted-foreground">Actualmente no tienes préstamos activos.</p>
           <p className="mt-1 text-sm text-muted-foreground">Contacta a un administrador para más información.</p>
       </div>
