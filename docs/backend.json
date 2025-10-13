@@ -1,0 +1,198 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user within the BitMoney application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user (e.g., 'client', 'admin')."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "role"
+      ]
+    },
+    "Loan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Loan",
+      "type": "object",
+      "description": "Represents a loan for a client.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the loan."
+        },
+        "clientId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Loan). The ID of the client who owns the loan."
+        },
+        "amountLoaned": {
+          "type": "number",
+          "description": "The amount of money loaned."
+        },
+        "installment": {
+          "type": "number",
+          "description": "The amount due for each installment."
+        },
+        "totalToPay": {
+          "type": "number",
+          "description": "The total amount to be paid back."
+        },
+        "remainingBalance": {
+          "type": "number",
+          "description": "The remaining balance on the loan."
+        },
+        "progressPercentage": {
+          "type": "number",
+          "description": "The progress of the loan repayment as a percentage."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the loan (e.g., 'active', 'paid', 'defaulted')."
+        }
+      },
+      "required": [
+        "id",
+        "clientId",
+        "amountLoaned",
+        "installment",
+        "totalToPay",
+        "remainingBalance",
+        "progressPercentage",
+        "status"
+      ]
+    },
+    "Payment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Payment",
+      "type": "object",
+      "description": "Represents a payment made on a loan.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the payment."
+        },
+        "loanId": {
+          "type": "string",
+          "description": "Reference to Loan. (Relationship: Loan 1:N Payment). The ID of the loan to which the payment applies."
+        },
+        "paymentDate": {
+          "type": "string",
+          "description": "The date the payment was made.",
+          "format": "date-time"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount of the payment."
+        }
+      },
+      "required": [
+        "id",
+        "loanId",
+        "paymentDate",
+        "amount"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user information. Used to determine user roles for access control.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/loans/{loanId}",
+        "definition": {
+          "entityName": "Loan",
+          "schema": {
+            "$ref": "#/backend/entities/Loan"
+          },
+          "description": "Stores loan information for each user. Path-based ownership ensures that only the user or an admin can access the loan data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "loanId",
+              "description": "The unique identifier of the loan."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/loans/{loanId}/payments/{paymentId}",
+        "definition": {
+          "entityName": "Payment",
+          "schema": {
+            "$ref": "#/backend/entities/Payment"
+          },
+          "description": "Stores payment information for a specific loan of a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "loanId",
+              "description": "The unique identifier of the loan."
+            },
+            {
+              "name": "paymentId",
+              "description": "The unique identifier of the payment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "roles_admin",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Documents in this collection indicate that the user with the corresponding ID has admin rights.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure that only admins can access all data while clients can only access their own loan data. This is achieved primarily through path-based ownership and structural segregation, which enables simple and robust security rules. The structure facilitates atomic operations (transactions/batches) and is easily debuggable. Specifically, the loans are stored under the respective user document (clientId). This approach provides ownership and enforces security rules to show only authenticated user's data. For admin access, the security rules will check for the existence of a document in `/roles_admin/{userId}`."
+  }
+}

@@ -1,0 +1,132 @@
+/**
+ * @fileoverview Firestore Security Rules for BitMoney application.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for loan and payment data,
+ * combined with admin overrides for full data access.  Clients can only access
+ * their own loan information, while administrators, identified via documents
+ * in the `/roles_admin/{userId}` collection, can access all data.
+ *
+ * Data Structure:
+ * The data is organized hierarchically under `/users/{userId}`, with loans
+ * stored as subcollections (`/users/{userId}/loans/{loanId}`) and payments
+ * as sub-subcollections (`/users/{userId}/loans/{loanId}/payments/{paymentId}`).
+ * A separate `/roles_admin/{userId}` collection is used to grant admin privileges.
+ *
+ * Key Security Decisions:
+ * - Clients can only access their own loans and related payments.
+ * - Administrators can bypass ownership checks to access any data.
+ * - The existence of a document in `/roles_admin/{userId}` confers admin rights.
+ * - Listing of users is denied to prevent information disclosure.
+ *
+ * Denormalization for Authorization:
+ * The rules leverage the path structure and a separate `/roles_admin` collection
+ * to determine authorization. The `clientId` within the Loan documents is
+ * crucial for enforcing ownership.
+ *
+ * Structural Segregation:
+ * The use of a separate `/roles_admin` collection allows for clearly defined
+ * administrator privileges without mixing role data within the user documents
+ * themselves.
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Checks if the user is signed in.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user is the owner of the resource, based on the userId.
+     * @param {string} userId - The user ID to compare against the authenticated user's ID.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the authenticated user is an administrator.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description Checks if the user is the owner of an existing resource.
+     * @param {string} userId - The user ID to compare against the authenticated user's ID.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Defines the rules for the /users/{userId} collection.
+     * @path /users/{userId}
+     * @allow (create) User with ID 'user123' can create their own user document.
+     * @deny (create) User with ID 'user456' cannot create a user document with ID 'user123'.
+     * @allow (get) Admin user can get the user document.
+     * @deny (get) Non-admin user cannot get another user's document.
+     * @principle Enforces document ownership and admin overrides.
+     */
+    match /users/{userId} {
+      allow get: if isAdmin();
+      allow list: if false; // Listing users is not permitted.
+      allow create: if isOwner(userId);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Defines the rules for the /users/{userId}/loans/{loanId} collection.
+     * @path /users/{userId}/loans/{loanId}
+     * @allow (create) User with ID 'user123' can create a loan document under their user document.
+     * @deny (create) User with ID 'user456' cannot create a loan document under user 'user123'.
+     * @allow (get) Admin user can get the loan document.
+     * @deny (get) Non-admin user cannot get another user's loan document.
+     * @principle Enforces document ownership for loans and admin overrides.
+     */
+    match /users/{userId}/loans/{loanId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && request.resource.data.clientId == userId;
+      allow update: if isExistingOwner(userId) || isAdmin();
+      allow delete: if isExistingOwner(userId) || isAdmin();
+    }
+
+    /**
+     * @description Defines the rules for the /users/{userId}/loans/{loanId}/payments/{paymentId} collection.
+     * @path /users/{userId}/loans/{loanId}/payments/{paymentId}
+     * @allow (create) User with ID 'user123' can create a payment document under their loan document.
+     * @deny (create) User with ID 'user456' cannot create a payment document under user 'user123'.
+     * @allow (get) Admin user can get the payment document.
+     * @deny (get) Non-admin user cannot get another user's payment document.
+     * @principle Enforces document ownership for payments and admin overrides.
+     */
+    match /users/{userId}/loans/{loanId}/payments/{paymentId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId) || isAdmin();
+      allow delete: if isExistingOwner(userId) || isAdmin();
+    }
+
+      /**
+       * @description Defines the rules for the /roles_admin/{userId} collection.
+       * @path /roles_admin/{userId}
+       * @allow (create) Only a server function can create an admin role.
+       * @principle Restricts creation of admin roles to authorized server-side logic.
+       */
+      match /roles_admin/{userId} {
+        allow get: if isAdmin();
+        allow list: if false;
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
+      }
+  }
+}
