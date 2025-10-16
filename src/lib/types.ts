@@ -27,6 +27,7 @@ export type Loan = {
   saldo_restante: number;
   progreso_porcentaje: number;
   estatus: 'activo' | 'pagado' | 'atrasado';
+  fecha_inicio: string;
   proximo_pago: string;
   historial_pagos: Payment[];
   tasa_interes_anual: number;

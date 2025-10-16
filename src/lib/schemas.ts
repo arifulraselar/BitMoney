@@ -25,6 +25,9 @@ export const AddClientSchema = z.object({
     (val) => (String(val).trim() === '' ? undefined : Number(val)),
     z.number({ required_error: "El monto es requerido." }).positive({ message: "El monto debe ser mayor a cero." })
   ),
+  fecha_inicio: z.date({
+    required_error: "La fecha de inicio es requerida.",
+  }),
   plazo_quincenas: z.preprocess(
     (val) => (String(val).trim() === '' ? undefined : Number(val)),
     z.number().positive().int().optional()

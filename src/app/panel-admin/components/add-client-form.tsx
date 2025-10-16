@@ -20,6 +20,12 @@ import { useAuth } from "@/hooks/use-auth"
 import { useState } from "react"
 import { Separator } from "@/components/ui/separator"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { CalendarIcon } from "lucide-react"
+import { Calendar } from "@/components/ui/calendar"
+import { cn } from "@/lib/utils"
+import { format } from "date-fns"
+import { es } from 'date-fns/locale';
 
 interface AddClientFormProps {
     onSave: (data: Loan) => void;
@@ -40,6 +46,7 @@ export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
             monto_prestado: "",
             plazo_quincenas: "",
             tasa_interes_mensual: "",
+            fecha_inicio: new Date(),
         }
     })
 
@@ -152,6 +159,45 @@ export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
                                         <Input type="number" {...field} disabled={isSubmitting} placeholder="5000" />
                                     </FormControl>
                                     <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="fecha_inicio"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-col">
+                                <FormLabel>Fecha de Inicio del Préstamo</FormLabel>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                    <FormControl>
+                                        <Button
+                                        variant={"outline"}
+                                        className={cn(
+                                            "w-full pl-3 text-left font-normal",
+                                            !field.value && "text-muted-foreground"
+                                        )}
+                                        disabled={isSubmitting}
+                                        >
+                                        {field.value ? (
+                                            format(field.value, "PPP", { locale: es })
+                                        ) : (
+                                            <span>Elige una fecha</span>
+                                        )}
+                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                        </Button>
+                                    </FormControl>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                    <Calendar
+                                        mode="single"
+                                        selected={field.value}
+                                        onSelect={field.onChange}
+                                        initialFocus
+                                    />
+                                    </PopoverContent>
+                                </Popover>
+                                <FormMessage />
                                 </FormItem>
                             )}
                         />

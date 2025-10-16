@@ -35,6 +35,7 @@ let mockLoans: Loan[] = [
     saldo_restante: 4315.52,
     progreso_porcentaje: (3 / 12) * 100, // 3 de 12 pagos
     estatus: 'activo',
+    fecha_inicio: '2024-05-01T12:00:00Z',
     proximo_pago: '2024-06-30T12:00:00Z',
     historial_pagos: mockPayments,
     tasa_interes_anual: 5.5,
@@ -52,6 +53,7 @@ let mockLoans: Loan[] = [
     saldo_restante: 10000,
     progreso_porcentaje: 16.67,
     estatus: 'atrasado',
+    fecha_inicio: '2024-04-15T12:00:00Z',
     proximo_pago: '2024-06-05T12:00:00Z',
     historial_pagos: [
         { id: 'pay-temp', fecha: '2024-05-20T12:00:00Z', monto: 500, capital: 450, interes: 50, folio: 'PAY-003' },
@@ -71,6 +73,7 @@ let mockLoans: Loan[] = [
     saldo_restante: 0,
     progreso_porcentaje: 100,
     estatus: 'pagado',
+    fecha_inicio: '2023-01-01T12:00:00Z',
     proximo_pago: new Date(0).toISOString(),
     historial_pagos: [],
     tasa_interes_anual: 5.5,
@@ -136,7 +139,7 @@ export const addClient = async (clientData: AddClientData): Promise<Loan> => {
         throw new Error('already-exists');
     }
 
-    const { clienteNombre, clienteEmail, empresa, monto_prestado, plazo_quincenas, tasa_interes_mensual } = clientData;
+    const { clienteNombre, clienteEmail, empresa, monto_prestado, plazo_quincenas, tasa_interes_mensual, fecha_inicio } = clientData;
     const uid = `user-${Math.random().toString(36).substring(2, 11)}`;
     const tasaMensual = tasa_interes_mensual ?? 5; // default 5%
     const plazoQuincenas = plazo_quincenas ?? 12; // default 12
@@ -145,6 +148,8 @@ export const addClient = async (clientData: AddClientData): Promise<Loan> => {
     const tasaQuincenal = (tasaMensual / 100) / 2;
     const pago = monto_prestado * (tasaQuincenal * Math.pow(1 + tasaQuincenal, plazoQuincenas)) / (Math.pow(1 + tasaQuincenal, plazoQuincenas) - 1);
     const totalAPagar = pago * plazoQuincenas;
+    const proximoPago = new Date(fecha_inicio);
+    proximoPago.setDate(proximoPago.getDate() + 15);
     
     // 2 & 3. Crear Auth user y doc en /users/{uid} (simulado)
     const newUser = {
@@ -174,7 +179,8 @@ export const addClient = async (clientData: AddClientData): Promise<Loan> => {
         saldo_restante: totalAPagar,
         progreso_porcentaje: 0,
         estatus: 'activo',
-        proximo_pago: new Date(new Date().setDate(new Date().getDate() + 15)).toISOString(),
+        fecha_inicio: fecha_inicio.toISOString(),
+        proximo_pago: proximoPago.toISOString(),
         historial_pagos: [],
         tasa_interes_anual: tasaMensual * 12,
         quincenas_restantes: plazoQuincenas,
@@ -187,7 +193,7 @@ export const addClient = async (clientData: AddClientData): Promise<Loan> => {
         actorUid: 'admin-uid-placeholder',
         action: "create_client_with_loan",
         target: uid,
-        payload: { email: clienteEmail, monto: monto_prestado },
+        payload: { email: clienteEmail, monto: monto_prestado, fecha_inicio: fecha_inicio.toISOString() },
         ts: new Date().toISOString()
     };
     console.log("Simulating audit log write:", auditLog);
