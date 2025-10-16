@@ -21,7 +21,18 @@ export const AddClientSchema = z.object({
   clienteNombre: z.string().min(3, { message: "El nombre debe tener al menos 3 caracteres." }),
   clienteEmail: z.string().email({ message: "Por favor, introduce un correo válido." }),
   empresa: z.string().min(2, { message: "El nombre de la empresa es requerido." }),
-  monto_prestado: z.number().positive({ message: "El monto debe ser mayor a cero." }),
+  monto_prestado: z.preprocess(
+    (val) => (String(val).trim() === '' ? undefined : Number(val)),
+    z.number({ required_error: "El monto es requerido." }).positive({ message: "El monto debe ser mayor a cero." })
+  ),
+  plazo_quincenas: z.preprocess(
+    (val) => (String(val).trim() === '' ? undefined : Number(val)),
+    z.number().positive().int().optional()
+  ),
+  tasa_interes_mensual: z.preprocess(
+    (val) => (String(val).trim() === '' ? undefined : Number(val)),
+    z.number().positive().optional()
+  ),
 });
 
 export type AddClientSchemaType = z.infer<typeof AddClientSchema>;

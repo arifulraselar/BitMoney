@@ -136,10 +136,10 @@ export const addClient = async (clientData: AddClientData): Promise<Loan> => {
         throw new Error('already-exists');
     }
 
-    const { clienteNombre, clienteEmail, empresa, monto_prestado } = clientData;
+    const { clienteNombre, clienteEmail, empresa, monto_prestado, plazo_quincenas, tasa_interes_mensual } = clientData;
     const uid = `user-${Math.random().toString(36).substring(2, 11)}`;
-    const tasaMensual = 5; // default 5%
-    const plazoQuincenas = 12; // default 12
+    const tasaMensual = tasa_interes_mensual ?? 5; // default 5%
+    const plazoQuincenas = plazo_quincenas ?? 12; // default 12
 
     // Cálculos del préstamo
     const tasaQuincenal = (tasaMensual / 100) / 2;

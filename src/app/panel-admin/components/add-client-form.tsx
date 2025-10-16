@@ -18,6 +18,7 @@ import { AddClientSchema, type AddClientSchemaType } from "@/lib/schemas"
 import { addClient } from "@/lib/data"
 import { useAuth } from "@/hooks/use-auth"
 import { useState } from "react"
+import { Separator } from "@/components/ui/separator"
 
 interface AddClientFormProps {
     onSave: (data: Loan) => void;
@@ -35,7 +36,9 @@ export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
             clienteNombre: "",
             clienteEmail: "",
             empresa: "",
-            monto_prestado: 0,
+            monto_prestado: undefined,
+            plazo_quincenas: 12,
+            tasa_interes_mensual: 5,
         }
     })
 
@@ -90,58 +93,95 @@ export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                    control={form.control}
-                    name="clienteNombre"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Nombre del Cliente</FormLabel>
-                            <FormControl>
-                                <Input placeholder="Juan Pérez" {...field} disabled={isSubmitting} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="clienteEmail"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Correo Electrónico</FormLabel>
-                            <FormControl>
-                               <Input placeholder="juan.perez@example.com" {...field} disabled={isSubmitting} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="empresa"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Empresa</FormLabel>
-                            <FormControl>
-                               <Input placeholder="Innovatech" {...field} disabled={isSubmitting} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="monto_prestado"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Monto a Prestar</FormLabel>
-                            <FormControl>
-                                <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} disabled={isSubmitting}/>
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
+                <div className="space-y-4">
+                    <p className="text-sm font-medium text-muted-foreground">Datos del Cliente</p>
+                    <FormField
+                        control={form.control}
+                        name="clienteNombre"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Nombre del Cliente</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="Juan Pérez" {...field} disabled={isSubmitting} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="clienteEmail"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Correo Electrónico</FormLabel>
+                                <FormControl>
+                                <Input placeholder="juan.perez@example.com" {...field} disabled={isSubmitting} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="empresa"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Empresa</FormLabel>
+                                <FormControl>
+                                <Input placeholder="Innovatech" {...field} disabled={isSubmitting} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+                
+                <Separator />
+
+                <div className="space-y-4">
+                    <p className="text-sm font-medium text-muted-foreground">Datos del Préstamo</p>
+                    <FormField
+                        control={form.control}
+                        name="monto_prestado"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Monto a Prestar</FormLabel>
+                                <FormControl>
+                                    <Input type="number" {...field} disabled={isSubmitting} placeholder="5000" />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                            control={form.control}
+                            name="plazo_quincenas"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Plazo (quincenas)</FormLabel>
+                                    <FormControl>
+                                        <Input type="number" {...field} disabled={isSubmitting} placeholder="12" />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="tasa_interes_mensual"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Interés mensual (%)</FormLabel>
+                                    <FormControl>
+                                        <Input type="number" {...field} disabled={isSubmitting} placeholder="5" />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+                </div>
 
                 <div className="flex justify-end gap-2 pt-4">
                     <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
