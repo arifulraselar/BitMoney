@@ -3,9 +3,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/utils";
 import type { Loan } from "@/lib/types";
-import { Users, DollarSign, TrendingUp, CalendarClock } from "lucide-react";
+import { Users, DollarSign, TrendingUp, AlertTriangle } from "lucide-react";
 import { useMemo } from "react";
-import { subDays, isAfter } from 'date-fns';
+import { isThisMonth, parseISO } from 'date-fns';
 
 interface SummaryCardsProps {
   loans: Loan[];
@@ -13,24 +13,27 @@ interface SummaryCardsProps {
 
 export function SummaryCards({ loans }: SummaryCardsProps) {
   const summary = useMemo(() => {
-    const totalPrestado = loans.reduce((acc, loan) => acc + loan.monto_prestado, 0);
-    const clientesActivos = loans.filter(loan => loan.estatus === 'activo').length;
+    const activeLoans = loans.filter(loan => loan.estatus === 'activo' || loan.estatus === 'atrasado');
+    const carteraActiva = activeLoans.reduce((acc, loan) => acc + loan.saldo_restante, 0);
     
-    const ingresosDelMes = loans
+    const clientesActivos = new Set(activeLoans.map(loan => loan.userId)).size;
+
+    const ingresosInteresMes = loans
       .flatMap(loan => loan.historial_pagos)
-      .filter(payment => new Date(payment.fecha).getMonth() === new Date().getMonth() && new Date(payment.fecha).getFullYear() === new Date().getFullYear())
-      .reduce((acc, payment) => acc + payment.monto, 0);
+      .filter(payment => payment.interes && isThisMonth(parseISO(payment.fecha)))
+      .reduce((acc, payment) => acc + (payment.interes || 0), 0);
 
-    const sevenDaysFromNow = subDays(new Date(), -7);
-    const proximosPagos = loans.filter(loan => loan.estatus === 'activo' && isAfter(sevenDaysFromNow, new Date(loan.proximo_pago))).length;
+    const totalLoansActivos = activeLoans.length;
+    const loansAtrasados = loans.filter(loan => loan.estatus === 'atrasado').length;
+    const morosidad = totalLoansActivos > 0 ? (loansAtrasados / totalLoansActivos) * 100 : 0;
 
-    return { totalPrestado, clientesActivos, ingresosDelMes, proximosPagos };
+    return { carteraActiva, clientesActivos, ingresosInteresMes, morosidad };
   }, [loans]);
 
   const metrics = [
     {
-      title: "Total Prestado",
-      value: formatCurrency(summary.totalPrestado),
+      title: "Cartera Activa",
+      value: formatCurrency(summary.carteraActiva),
       icon: DollarSign,
     },
     {
@@ -39,14 +42,14 @@ export function SummaryCards({ loans }: SummaryCardsProps) {
       icon: Users,
     },
     {
-      title: "Ingresos del Mes",
-      value: formatCurrency(summary.ingresosDelMes),
+      title: "Ingresos por Interés (Mes)",
+      value: formatCurrency(summary.ingresosInteresMes),
       icon: TrendingUp,
     },
     {
-      title: "Próximos Pagos (7d)",
-      value: summary.proximosPagos,
-      icon: CalendarClock,
+      title: "Índice de Morosidad",
+      value: `${summary.morosidad.toFixed(2)}%`,
+      icon: AlertTriangle,
     },
   ];
 

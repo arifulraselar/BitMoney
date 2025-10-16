@@ -1,9 +1,9 @@
 import type { Loan, Payment, LoanAmortization, AddClientData } from "./types";
 
 const mockPayments: Payment[] = [
-  { id: 'pay1', fecha: '2024-05-15T12:00:00Z', monto: 250, folio: 'PAY-001' },
-  { id: 'pay2', fecha: '2024-05-30T12:00:00Z', monto: 250, folio: 'PAY-002' },
-  { id: 'pay3', fecha: '2024-06-15T12:00:00Z', monto: 250, folio: 'PAY-003' },
+  { id: 'pay1', fecha: '2024-05-15T12:00:00Z', monto: 250, capital: 227.08, interes: 22.92, folio: 'PAY-001' },
+  { id: 'pay2', fecha: '2024-05-30T12:00:00Z', monto: 250, capital: 228.18, interes: 21.82, folio: 'PAY-002' },
+  { id: 'pay3', fecha: '2024-06-15T12:00:00Z', monto: 250, capital: 229.22, interes: 20.78, folio: 'PAY-003' },
 ];
 
 const mockAmortization: LoanAmortization[] = [
@@ -54,7 +54,7 @@ let mockLoans: Loan[] = [
     estatus: 'atrasado',
     proximo_pago: '2024-06-05T12:00:00Z',
     historial_pagos: [
-        { id: 'pay-temp', fecha: '2024-05-20T12:00:00Z', monto: 500, folio: 'PAY-003' },
+        { id: 'pay-temp', fecha: '2024-05-20T12:00:00Z', monto: 500, capital: 450, interes: 50, folio: 'PAY-003' },
     ],
     tasa_interes_anual: 5.5,
     quincenas_restantes: 22

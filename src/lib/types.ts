@@ -10,6 +10,8 @@ export type Payment = {
   id: string;
   fecha: string;
   monto: number;
+  capital?: number;
+  interes?: number;
   folio: string;
 };
 

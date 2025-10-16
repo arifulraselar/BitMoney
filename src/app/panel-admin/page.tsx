@@ -8,6 +8,8 @@ import { ClientsTable } from "./components/clients-table";
 import { Loader2 } from "lucide-react";
 import { columns } from "./components/columns";
 import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { BarChart } from "lucide-react";
 
 export default function AdminDashboardPage() {
   const [loans, setLoans] = useState<Loan[]>([]);
@@ -32,8 +34,7 @@ export default function AdminDashboardPage() {
     );
   };
 
-  const handleAddLoan = async (newLoanData: any) => {
-    const newLoan = await addClient(newLoanData);
+  const handleAddLoan = (newLoan: Loan) => {
     setLoans((prevLoans) => [newLoan, ...prevLoans]);
   };
 
@@ -58,9 +59,35 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="font-headline text-3xl font-semibold text-foreground">
-        Dashboard de Administrador
+        Inicio y Resumen de KPIs
       </h1>
       <SummaryCards loans={loans} />
+       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Evolución de Cartera</CardTitle>
+            <CardDescription>Próximamente: Gráfica de evolución de la cartera activa.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex h-60 items-center justify-center text-muted-foreground">
+            <div className="text-center">
+              <BarChart className="mx-auto h-12 w-12" />
+              <p>Gráfica en construcción</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Cobranza vs. Meta</CardTitle>
+            <CardDescription>Próximamente: Gráfica de seguimiento de la cobranza mensual.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex h-60 items-center justify-center text-muted-foreground">
+            <div className="text-center">
+              <BarChart className="mx-auto h-12 w-12" />
+              <p>Gráfica en construcción</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
       <ClientsTable 
         columns={columns} 
         data={loans}
