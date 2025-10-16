@@ -22,7 +22,7 @@ const mockAmortization: LoanAmortization[] = [
 ];
 
 
-const mockLoans: Loan[] = [
+let mockLoans: Loan[] = [
   {
     id: 'BM-98765',
     userId: 'cliente@bitmoney.com', // Ana Sofia Gutierrez
@@ -147,4 +147,17 @@ export const addClient = async (clientData: AddClientData): Promise<Loan> => {
 
   mockLoans.unshift(newLoan); // Add to the beginning of the array
   return newLoan;
+};
+
+// Simulate deleting a client from our mock database
+export const deleteClient = async (loanId: string): Promise<void> => {
+  console.log(`Deleting loan ${loanId} from mock DB`);
+  await new Promise(resolve => setTimeout(resolve, 500)); // Simulate network delay
+
+  const loanIndex = mockLoans.findIndex(loan => loan.id === loanId);
+  if (loanIndex !== -1) {
+    mockLoans.splice(loanIndex, 1);
+  } else {
+    console.warn(`Loan with id ${loanId} not found.`);
+  }
 };

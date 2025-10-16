@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getAdminLoans } from "@/lib/data";
+import { addClient, deleteClient, getAdminLoans } from "@/lib/data";
 import type { Loan } from "@/lib/types";
 import { SummaryCards } from "./components/summary-cards";
 import { ClientsTable } from "./components/clients-table";
 import { Loader2 } from "lucide-react";
 import { columns } from "./components/columns";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminDashboardPage() {
   const [loans, setLoans] = useState<Loan[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     const fetchLoans = async () => {
@@ -30,10 +32,20 @@ export default function AdminDashboardPage() {
     );
   };
 
-  const handleAddLoan = (newLoan: Loan) => {
+  const handleAddLoan = async (newLoanData: any) => {
+    const newLoan = await addClient(newLoanData);
     setLoans((prevLoans) => [newLoan, ...prevLoans]);
   };
 
+  const handleDeleteLoan = async (loanId: string) => {
+    await deleteClient(loanId);
+    setLoans((prevLoans) => prevLoans.filter((loan) => loan.id !== loanId));
+     toast({
+      title: "Cliente Eliminado",
+      description: "El cliente y su préstamo han sido eliminados.",
+      variant: "destructive",
+    })
+  };
 
   if (loading) {
     return (
@@ -54,6 +66,7 @@ export default function AdminDashboardPage() {
         data={loans}
         onUpdateLoan={handleUpdateLoan}
         onAddLoan={handleAddLoan}
+        onDeleteLoan={handleDeleteLoan}
         title="Clientes Recientes"
         description="Un resumen de los préstamos y clientes más recientes."
       />

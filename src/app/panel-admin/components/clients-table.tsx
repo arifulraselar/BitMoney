@@ -44,6 +44,7 @@ interface DataTableProps<TData, TValue> {
   description?: string
   onUpdateLoan?: (loan: TData) => void;
   onAddLoan?: (loan: TData) => void;
+  onDeleteLoan?: (loanId: string) => void;
 }
 
 export function ClientsTable<TData extends Loan, TValue>({
@@ -53,6 +54,7 @@ export function ClientsTable<TData extends Loan, TValue>({
   description = "Administra y visualiza todos tus clientes.",
   onUpdateLoan,
   onAddLoan,
+  onDeleteLoan,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -74,7 +76,8 @@ export function ClientsTable<TData extends Loan, TValue>({
       columnFilters,
     },
     meta: {
-        onUpdateLoan, // Make the function available in the table's meta
+        onUpdateLoan,
+        onDeleteLoan,
     }
   })
 

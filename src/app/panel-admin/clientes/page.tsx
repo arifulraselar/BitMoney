@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getAdminLoans } from "@/lib/data";
+import { deleteClient, getAdminLoans } from "@/lib/data";
 import type { Loan } from "@/lib/types";
 import { ClientsTable } from "../components/clients-table";
 import { Loader2 } from "lucide-react";
 import { columns } from "../components/columns";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminClientsPage() {
   const [loans, setLoans] = useState<Loan[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     const fetchLoans = async () => {
@@ -33,6 +35,16 @@ export default function AdminClientsPage() {
     setLoans((prevLoans) => [newLoan, ...prevLoans]);
   };
 
+  const handleDeleteLoan = async (loanId: string) => {
+    await deleteClient(loanId);
+    setLoans((prevLoans) => prevLoans.filter((loan) => loan.id !== loanId));
+    toast({
+      title: "Cliente Eliminado",
+      description: "El cliente y su préstamo han sido eliminados.",
+      variant: "destructive",
+    })
+  };
+
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
@@ -51,6 +63,7 @@ export default function AdminClientsPage() {
         data={loans}
         onUpdateLoan={handleUpdateLoan}
         onAddLoan={handleAddLoan}
+        onDeleteLoan={handleDeleteLoan}
         title="Todos los Clientes"
         description="Una lista completa de todos los clientes y sus préstamos."
       />
