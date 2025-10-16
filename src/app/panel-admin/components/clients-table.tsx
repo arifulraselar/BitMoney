@@ -34,7 +34,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import type { Loan } from "@/lib/types"
+import type { Loan, Payment } from "@/lib/types"
 import { AddClientForm } from "./add-client-form"
 
 interface DataTableProps<TData, TValue> {
@@ -45,6 +45,7 @@ interface DataTableProps<TData, TValue> {
   onUpdateLoan?: (loan: TData) => void;
   onAddLoan?: (loan: TData) => void;
   onDeleteLoan?: (loanId: string) => void;
+  onRegisterPayment?: (loanId: string, payment: Omit<Payment, 'id' | 'capital' | 'interes' | 'folio'>) => void;
 }
 
 export function ClientsTable<TData extends Loan, TValue>({
@@ -55,6 +56,7 @@ export function ClientsTable<TData extends Loan, TValue>({
   onUpdateLoan,
   onAddLoan,
   onDeleteLoan,
+  onRegisterPayment,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -78,6 +80,7 @@ export function ClientsTable<TData extends Loan, TValue>({
     meta: {
         onUpdateLoan,
         onDeleteLoan,
+        onRegisterPayment,
     }
   })
 

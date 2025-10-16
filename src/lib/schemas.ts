@@ -36,3 +36,12 @@ export const AddClientSchema = z.object({
 });
 
 export type AddClientSchemaType = z.infer<typeof AddClientSchema>;
+
+export const RegisterPaymentSchema = z.object({
+  monto: z.number().positive({ message: "El monto del pago debe ser mayor a cero." }),
+  fecha: z.date({
+    required_error: "La fecha del pago es requerida.",
+  }),
+});
+
+export type RegisterPaymentSchemaType = z.infer<typeof RegisterPaymentSchema>;

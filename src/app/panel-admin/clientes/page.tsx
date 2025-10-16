@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getAdminLoans } from "@/lib/data";
-import type { Loan } from "@/lib/types";
+import { getAdminLoans, registerPayment } from "@/lib/data";
+import type { Loan, Payment } from "@/lib/types";
 import { ClientsTable } from "../components/clients-table";
 import { Loader2 } from "lucide-react";
 import { columns } from "../components/columns";
@@ -49,6 +49,23 @@ export default function AdminClientsPage() {
     })
   };
 
+  const handleRegisterPayment = (loanId: string, payment: Omit<Payment, 'id' | 'capital' | 'interes' | 'folio'>) => {
+    const updatedLoan = registerPayment(loanId, payment.monto, new Date(payment.fecha));
+    if (updatedLoan) {
+      handleUpdateLoan(updatedLoan);
+      toast({
+        title: "Pago Registrado",
+        description: `Se registró un pago de ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(payment.monto)} para ${updatedLoan.clienteNombre}.`
+      });
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "No se pudo registrar el pago."
+      });
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
@@ -68,6 +85,7 @@ export default function AdminClientsPage() {
         onUpdateLoan={handleUpdateLoan}
         onAddLoan={handleAddLoan}
         onDeleteLoan={handleDeleteLoan}
+        onRegisterPayment={handleRegisterPayment}
         title="Todos los Clientes"
         description="Una lista completa de todos los clientes y sus préstamos."
       />

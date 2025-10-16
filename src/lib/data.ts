@@ -210,3 +210,50 @@ export const deleteClient = async (loanId: string): Promise<void> => {
     console.warn(`Loan with id ${loanId} not found.`);
   }
 };
+
+export const registerPayment = (loanId: string, amount: number, date: Date): Loan | null => {
+    const loanIndex = mockLoans.findIndex(loan => loan.id === loanId);
+    if (loanIndex === -1) {
+        return null;
+    }
+
+    const loan = mockLoans[loanIndex];
+    
+    // Simplified interest/capital calculation
+    const tasaQuincenal = (loan.tasa_interes_anual / 100) / 24;
+    const interestPart = loan.saldo_restante * tasaQuincenal;
+    const capitalPart = amount - interestPart;
+
+    const newPayment: Payment = {
+        id: `pay-${Math.random().toString(36).substring(2, 9)}`,
+        fecha: date.toISOString(),
+        monto: amount,
+        interes: interestPart,
+        capital: capitalPart,
+        folio: `FOL-${Date.now()}`.substring(0, 12),
+    };
+
+    loan.historial_pagos.push(newPayment);
+    
+    const newSaldoRestante = loan.saldo_restante - capitalPart;
+    loan.saldo_restante = newSaldoRestante > 0 ? newSaldoRestante : 0;
+    
+    const totalPaid = loan.total_a_pagar - loan.saldo_restante;
+    loan.progreso_porcentaje = (totalPaid / loan.total_a_pagar) * 100;
+    
+    loan.quincenas_restantes = Math.max(0, loan.quincenas_restantes - 1);
+    
+    if (loan.saldo_restante <= 0) {
+        loan.estatus = 'pagado';
+        loan.saldo_restante = 0;
+        loan.progreso_porcentaje = 100;
+    } else {
+        const nextPaymentDate = new Date(loan.proximo_pago);
+        nextPaymentDate.setDate(nextPaymentDate.getDate() + 15);
+        loan.proximo_pago = nextPaymentDate.toISOString();
+    }
+
+    mockLoans[loanIndex] = loan;
+    
+    return loan;
+}

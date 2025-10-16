@@ -30,8 +30,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import type { Loan } from "@/lib/types"
+import type { Loan, Payment } from "@/lib/types"
 import { EditLoanForm } from "./edit-loan-form"
+import { RegisterPaymentForm } from "./register-payment-form"
 
 
 interface DataTableRowActionsProps<TData> {
@@ -46,10 +47,12 @@ export function DataTableRowActions<TData extends Loan>({
   const loan = row.original;
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
 
   const meta = table.options.meta as {
     onUpdateLoan?: (loan: TData) => void;
     onDeleteLoan?: (loanId: string) => void;
+    onRegisterPayment?: (loanId: string, payment: Omit<Payment, 'id' | 'capital' | 'interes' | 'folio'>) => void;
   };
 
   const handleUpdate = (updatedLoan: Loan) => {
@@ -66,43 +69,66 @@ export function DataTableRowActions<TData extends Loan>({
     setIsDeleteDialogOpen(false);
   }
 
+  const handlePayment = (paymentData: Omit<Payment, 'id' | 'capital' | 'interes' | 'folio'>) => {
+    if (meta.onRegisterPayment) {
+        meta.onRegisterPayment(loan.id, paymentData);
+    }
+    setIsPaymentDialogOpen(false);
+  }
+
   return (
     <>
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              className="flex h-8 w-8 p-0 data-[state=open]:bg-muted"
-            >
-              <MoreHorizontal className="h-4 w-4" />
-              <span className="sr-only">Abrir menú</span>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-[160px]">
-            <DialogTrigger asChild>
-              <DropdownMenuItem>Editar Préstamo</DropdownMenuItem>
-            </DialogTrigger>
-            <DropdownMenuItem>Registrar Pago</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="text-destructive focus:text-destructive focus:bg-destructive/10"
-              onClick={() => setIsDeleteDialogOpen(true)}
-            >
-              Eliminar Cliente
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+      <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="flex h-8 w-8 p-0 data-[state=open]:bg-muted"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+                <span className="sr-only">Abrir menú</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-[160px]">
+              <DialogTrigger asChild onSelect={() => setIsEditDialogOpen(true)}>
+                <DropdownMenuItem>Editar Préstamo</DropdownMenuItem>
+              </DialogTrigger>
+              <DropdownMenuItem onSelect={() => setIsPaymentDialogOpen(true)} disabled={loan.estatus === 'pagado'}>
+                  Registrar Pago
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                onClick={() => setIsDeleteDialogOpen(true)}
+              >
+                Eliminar Cliente
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Editar Préstamo</DialogTitle>
+              <DialogDescription>
+                Modifica los detalles del préstamo para {loan.clienteNombre}. Haz clic en guardar cuando termines.
+              </DialogDescription>
+            </DialogHeader>
+            <EditLoanForm loan={loan} onSave={handleUpdate} onCancel={() => setIsEditDialogOpen(false)} />
+          </DialogContent>
+        </Dialog>
+        
         <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Editar Préstamo</DialogTitle>
-            <DialogDescription>
-              Modifica los detalles del préstamo para {loan.clienteNombre}. Haz clic en guardar cuando termines.
-            </DialogDescription>
-          </DialogHeader>
-          <EditLoanForm loan={loan} onSave={handleUpdate} onCancel={() => setIsEditDialogOpen(false)} />
+            <DialogHeader>
+                <DialogTitle>Registrar Pago</DialogTitle>
+                <DialogDescription>
+                    Registra un nuevo pago para el préstamo de {loan.clienteNombre}.
+                </DialogDescription>
+            </DialogHeader>
+            <RegisterPaymentForm loan={loan} onSave={handlePayment} onCancel={() => setIsPaymentDialogOpen(false)} />
         </DialogContent>
       </Dialog>
+      
        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
