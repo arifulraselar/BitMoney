@@ -1,150 +1,137 @@
 /**
- * @fileoverview Firestore Security Rules for BitMoney application.
+ * @fileoverview Firestore Security Rules for BitMoney Application
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model combined with admin overrides. Users can only access data directly associated with their user ID, while designated admins can access all data.
+ * This ruleset enforces a strict user-ownership model for most data,
+ * with administrative overrides based on membership in the `/roles_admin` collection.
+ * Users can only access their own data unless they are explicitly designated as administrators.
  *
  * Data Structure:
- * - /users/{userId}: Stores user profiles.
- * - /users/{userId}/loans/{loanId}: Stores loan information for each user.
- * - /users/{userId}/loans/{loanId}/payments/{paymentId}: Stores payment history for a specific loan.
- * - /roles_admin/{userId}: Documents in this collection indicate admin rights.
+ * - User profiles are stored under `/users/{userId}`.
+ * - Loans belonging to a user are nested under `/users/{userId}/loans/{loanId}`.
+ * - Payments for a loan are nested under `/users/{userId}/loans/{loanId}/payments/{paymentId}`.
+ * - Admin status is determined by the presence of a document in `/roles_admin/{userId}`.
  *
  * Key Security Decisions:
- * - User data is strictly segregated and accessible only to the authenticated user.
- * - Listing of users is not permitted to protect user privacy.
- * - Admin privileges are determined by the presence of a document in the `/roles_admin/{userId}` collection.
+ * - User listing is disabled.
+ * - Ambiguous relationships default to owner-only access.
+ * - All write operations require authentication.
+ * - Authorization relies on `request.auth.uid` and `resource.data` fields.
  *
  * Denormalization for Authorization:
- * - Admin status is checked by existence of a document in /roles_admin/{userId}, allowing the `isAdmin()` function to efficiently authorize access.
+ * - Admin privileges are determined by the existence of a document in the `/roles_admin/{userId}` collection,
+ *   allowing for fast and simple permission checks without complex queries.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profiles.
+     * @description Checks if the request is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user ID matches the provided user ID.
+     * @param {string} userId - The user ID to compare against the authenticated user ID.
+     * @return {boolean} - True if the user is signed in and the user IDs match, false otherwise.
+     * @example isOwner("someUserId") // true if request.auth.uid == "someUserId"
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the authenticated user is an existing owner (isSignedIn, isOwner, and resource exists).
+     * @param {string} userId - The user ID to compare against the authenticated user ID.
+     * @return {boolean} - True if the user is signed in, the user IDs match, and the resource exists.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+     /**
+      * @description Checks if the user has admin privileges by verifying the existence of a document in /roles_admin/{userId}.
+      * @return {boolean} - True if the user has admin privileges, false otherwise.
+      */
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+
+    /**
+     * @description Defines read and write access rules for user profiles.
      * @path /users/{userId}
-     * @allow (create) Authenticated user can create their own profile.
-     * @deny (create) Authenticated user cannot create a profile with a different ID.
-     * @allow (get) Authenticated user can read their own profile.
-     * @deny (get) Authenticated user cannot read other user profiles.
-     * @allow (update) Authenticated user can update their own profile.
-     * @deny (update) Authenticated user cannot update other user profiles.
-     * @allow (delete) Authenticated user can delete their own profile.
-     * @deny (delete) Authenticated user cannot delete other user profiles.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) User with ID 'user123' can create their profile if authenticated as 'user123'.
+     * @allow (get) Admin can read user profiles.
+     * @deny (create) User with ID 'user123' cannot create a profile for 'user456'.
+     * @deny (update) Non-admin users cannot update other user's profiles.
+     * @principle Enforces document ownership for user profiles and restricts unauthorized modifications.
      */
     match /users/{userId} {
-      // Function to check if the user is signed in
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      // Function to check if the authenticated user is the owner of the resource
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      // Function to check if the authenticated user is an existing owner of the resource
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource.data != null;
-      }
-      allow get: if isOwner(userId);
+      allow get: if isAdmin();
       allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
+
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to user loans.
+     * @description Defines read and write access rules for loans under a specific user.
      * @path /users/{userId}/loans/{loanId}
-     * @allow (create) Authenticated user can create a loan under their own profile.
-     * @deny (create) Authenticated user cannot create a loan under other user profiles.
-     * @allow (get) Authenticated user can read a loan under their own profile.
-     * @deny (get) Authenticated user cannot read loans under other user profiles.
-     * @allow (update) Authenticated user can update a loan under their own profile.
-     * @deny (update) Authenticated user cannot update loans under other user profiles.
-     * @allow (delete) Authenticated user can delete a loan under their own profile.
-     * @deny (delete) Authenticated user cannot delete loans under other user profiles.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) User with ID 'user123' can create a loan under their profile.
+     * @allow (get) User with ID 'user123' can read their own loan data.
+     * @allow (get) Admin can read any loan data.
+     * @deny (create) User with ID 'user123' cannot create a loan under 'user456' profile.
+     * @deny (update) Non-admin users cannot update other user's loans.
+     * @principle Enforces path-based ownership for loans and restricts unauthorized access.
      */
     match /users/{userId}/loans/{loanId} {
-      // Function to check if the user is signed in
-      function isSignedIn() {
-        return request.auth != null;
-      }
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId);
 
-      // Function to check if the authenticated user is the owner of the resource
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      // Function to check if the authenticated user is an existing owner of the resource
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource.data != null;
-      }
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.clientId == userId;
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to loan payments.
+     * @description Defines read and write access rules for payments under a specific loan of a specific user.
      * @path /users/{userId}/loans/{loanId}/payments/{paymentId}
-     * @allow (create) Authenticated user can create a payment under their own loan.
-     * @deny (create) Authenticated user cannot create payments under other user loans.
-     * @allow (get) Authenticated user can read a payment under their own loan.
-     * @deny (get) Authenticated user cannot read payments under other user loans.
-     * @allow (update) Authenticated user can update a payment under their own loan.
-     * @deny (update) Authenticated user cannot update payments under other user loans.
-     * @allow (delete) Authenticated user can delete a payment under their own loan.
-     * @deny (delete) Authenticated user cannot delete payments under other user loans.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) User with ID 'user123' can create a payment under their loan.
+     * @allow (get) User with ID 'user123' can read their own payment data.
+     * @allow (get) Admin can read any payment data.
+     * @deny (create) User with ID 'user123' cannot create a payment under 'user456' loan.
+     * @deny (update) Non-admin users cannot update other user's payments.
+     * @principle Enforces path-based ownership for payments and restricts unauthorized access.
      */
     match /users/{userId}/loans/{loanId}/payments/{paymentId} {
-      // Function to check if the user is signed in
-      function isSignedIn() {
-        return request.auth != null;
-      }
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isOwner(userId);
 
-      // Function to check if the authenticated user is the owner of the resource
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      // Function to check if the authenticated user is an existing owner of the resource
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource.data != null;
-      }
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
+      allow create: if isOwner(userId);
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
-    /**
-     * @description Controls access to admin roles.
-     * @path /roles_admin/{userId}
-     * @allow (create) No one can create admin roles through client code.
-     * @deny (create) No one can create admin roles through client code.
-     * @allow (get) No one can read admin roles through client code.
-     * @deny (get) No one can read admin roles through client code.
-     * @allow (update) No one can update admin roles through client code.
-     * @deny (update) No one can update admin roles through client code.
-     * @allow (delete) No one can delete admin roles through client code.
-     * @deny (delete) No one can delete admin roles through client code.
-     */
+     /**
+      * @description Defines read and write access rules for admin role documents.
+      * @path /roles_admin/{userId}
+      * @allow (create) Only an admin can create/assign an admin role.
+      * @allow (get) Any authenticated user can read to check if they are admin.
+      * @deny (create) Non-admin users cannot create admin role documents.
+      * @deny (delete) Non-admin users cannot delete admin role documents.
+      */
     match /roles_admin/{userId} {
-       allow get: if false;
-       allow list: if false;
-       allow create: if false;
-       allow update: if false;
-       allow delete: if false;
+      allow get: if isSignedIn();
+      allow list: if false;
+
+      allow create: if isAdmin();
+      allow update: if false;
+      allow delete: if isAdmin();
     }
   }
 }
