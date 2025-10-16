@@ -13,13 +13,14 @@ export default function AdminClientsPage() {
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
+  const fetchLoans = async () => {
+    setLoading(true);
+    const loansData = await getAdminLoans();
+    setLoans(loansData);
+    setLoading(false);
+  };
+  
   useEffect(() => {
-    const fetchLoans = async () => {
-      setLoading(true);
-      const loansData = await getAdminLoans();
-      setLoans(loansData);
-      setLoading(false);
-    };
     fetchLoans();
   }, []);
 
@@ -31,8 +32,10 @@ export default function AdminClientsPage() {
     );
   };
 
-  const handleAddLoan = (newLoan: Loan) => {
-    setLoans((prevLoans) => [newLoan, ...prevLoans]);
+  const handleAddLoan = async (newLoan: Loan) => {
+    // The `addClient` function already updated the mock DB,
+    // so we just need to refetch to update the UI.
+    await fetchLoans();
   };
 
   const handleDeleteLoan = async (loanId: string) => {
