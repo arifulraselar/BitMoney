@@ -30,11 +30,11 @@ export const AddClientSchema = z.object({
   }),
   plazo_quincenas: z.preprocess(
     (val) => (String(val).trim() === '' ? undefined : Number(val)),
-    z.number().positive().int().optional()
+    z.number({invalid_type_error: "Debe ser un número"}).positive().int().optional()
   ),
   tasa_interes_mensual: z.preprocess(
     (val) => (String(val).trim() === '' ? undefined : Number(val)),
-    z.number().positive().optional()
+    z.number({invalid_type_error: "Debe ser un número"}).positive().optional()
   ),
 });
 

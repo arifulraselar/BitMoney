@@ -128,21 +128,22 @@ export const getClientLoan = async (userId: string): Promise<{ loanData: Loan | 
   return { loanData: null, amortizationData: [] };
 };
 
-// Simulate adding a client to our mock database
+// Simulate Cloud Function: adminCreateClientAndSendAccess
 export const addClient = async (clientData: AddClientData): Promise<Loan> => {
-    console.log("Simulating Cloud Function 'adminCreateClient' with data:", clientData);
+    console.log("Simulating Cloud Function 'adminCreateClientAndSendAccess' with data:", clientData);
     await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network and processing delay
 
-    // 1. Evitar duplicados
+    // 1. Evitar duplicados (simulación de chequeo en DB)
     const emailExists = mockLoans.some(loan => loan.clienteEmail.toLowerCase() === clientData.clienteEmail.toLowerCase());
     if (emailExists) {
+        // En una función real, este error sería más específico.
         throw new Error('already-exists');
     }
 
     const { clienteNombre, clienteEmail, empresa, monto_prestado, plazo_quincenas, tasa_interes_mensual, fecha_inicio } = clientData;
-    const uid = `user-${Math.random().toString(36).substring(2, 11)}`;
-    const tasaMensual = tasa_interes_mensual ?? 5; // default 5%
-    const plazoQuincenas = plazo_quincenas ?? 12; // default 12
+    const uid = clienteEmail; // Usamos el email como UID para la simulación
+    const tasaMensual = tasa_interes_mensual || 5; // default 5%
+    const plazoQuincenas = plazo_quincenas || 24; // default 24 quincenas (1 año)
 
     // Cálculos del préstamo
     const tasaQuincenal = (tasaMensual / 100) / 2;
@@ -154,21 +155,20 @@ export const addClient = async (clientData: AddClientData): Promise<Loan> => {
     // 2 & 3. Crear Auth user y doc en /users/{uid} (simulado)
     const newUser = {
         uid,
-        fullName: clienteNombre,
+        displayName: clienteNombre,
         email: clienteEmail,
         role: "cliente",
         empresa,
-        status: "activo",
         createdAt: new Date().toISOString(),
-        registeredBy: 'admin-uid-placeholder', // En una app real, sería context.auth.uid
-        hasLoan: true,
+        authLinked: true,
     };
-    console.log("Simulating user creation:", newUser);
-    // En una app real, aquí se crearía el usuario en Firebase Auth y Firestore.
+    console.log("Simulating user creation and password reset link generation for:", newUser.email);
+    // En una app real, aquí se crearía el usuario en Firebase Auth,
+    // se generaría el enlace y se enviaría por correo.
     
     // 4. Crear doc en loans/{uid} (simulado)
     const newLoan: Loan = {
-        id: `loan-${uid}`,
+        id: `loan-${Math.random().toString(36).substring(2, 9)}`,
         userId: uid,
         clienteNombre: clienteNombre,
         clienteEmail: clienteEmail,
@@ -190,8 +190,8 @@ export const addClient = async (clientData: AddClientData): Promise<Loan> => {
     
     // 5. Escribir auditoría (simulado)
     const auditLog = {
-        actorUid: 'admin-uid-placeholder',
-        action: "create_client_with_loan",
+        actorUid: 'admin@bitmoney.com', // En una app real, sería context.auth.uid
+        action: "adminCreateClientAndSendAccess",
         target: uid,
         payload: { email: clienteEmail, monto: monto_prestado, fecha_inicio: fecha_inicio.toISOString() },
         ts: new Date().toISOString()

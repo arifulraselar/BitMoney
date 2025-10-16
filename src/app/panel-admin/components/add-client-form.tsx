@@ -68,13 +68,13 @@ export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
             const newLoan = await addClient(data);
             onSave(newLoan);
             toast({
-                title: "Cliente Creado Exitosamente",
-                description: `Cliente: ${newLoan.clienteNombre}. Préstamo inicial por ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(newLoan.monto_prestado)}.`,
+                title: "✅ Cliente agregado y acceso enviado",
+                description: `El cliente ${newLoan.clienteNombre} ha sido creado. Se ha enviado un correo con el enlace de acceso.`,
             });
         } catch (error: any) {
             let description = "No pudimos crear el cliente. Intenta de nuevo.";
             if (error.message === 'already-exists') {
-                description = "Ese correo electrónico ya está registrado.";
+                description = "Un cliente con ese correo electrónico ya está registrado.";
                 form.setError("clienteEmail", { message: description });
             } else if (error.message === 'permission-denied') {
                 description = "No tienes permiso para crear clientes.";
@@ -237,7 +237,7 @@ export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
                         Cancelar
                     </Button>
                     <Button type="submit" disabled={isSubmitting || !canSubmit}>
-                        {isSubmitting ? "Guardando..." : "Guardar Cliente"}
+                        {isSubmitting ? "Guardando..." : "Guardar y Enviar Acceso"}
                     </Button>
                 </div>
             </form>
