@@ -33,7 +33,7 @@ export default function AdminDashboardPage() {
     await fetchLoans();
   };
 
-  const handleDeleteLoan = async (loanId: string) => {
+  const handleDeleteLoan = (loanId: string) => {
     // In a real app, you'd call a server action to delete from DB
     // Here, we'll just filter the local state for now.
     // await deleteClient(loanId);
@@ -42,7 +42,7 @@ export default function AdminDashboardPage() {
       title: "Cliente Eliminado",
       description: "El cliente y su préstamo han sido eliminados.",
       variant: "destructive",
-    })
+    });
   };
 
   const handleUpdateLoan = (updatedLoan: Loan) => {
@@ -119,6 +119,7 @@ export default function AdminDashboardPage() {
         onRegisterPayment={handleRegisterPayment}
         title="Clientes Recientes"
         description="Un resumen de los préstamos y clientes más recientes."
+        showAddButton={false}
       />
     </div>
   );

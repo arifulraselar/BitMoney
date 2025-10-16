@@ -46,6 +46,7 @@ interface DataTableProps<TData, TValue> {
   onAddLoan?: (loan: TData) => void;
   onDeleteLoan?: (loanId: string) => void;
   onRegisterPayment?: (loanId: string, payment: Omit<Payment, 'id' | 'capital' | 'interes' | 'folio'>) => void;
+  showAddButton?: boolean;
 }
 
 export function ClientsTable<TData extends Loan, TValue>({
@@ -57,6 +58,7 @@ export function ClientsTable<TData extends Loan, TValue>({
   onAddLoan,
   onDeleteLoan,
   onRegisterPayment,
+  showAddButton = true,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -99,23 +101,25 @@ export function ClientsTable<TData extends Loan, TValue>({
                 <CardTitle>{title}</CardTitle>
                 <CardDescription>{description}</CardDescription>
             </div>
-            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Agregar Cliente
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[480px] grid-rows-[auto_1fr_auto] max-h-[90vh]">
-                <DialogHeader>
-                  <DialogTitle>Agregar Nuevo Cliente</DialogTitle>
-                  <DialogDescription>
-                    Completa la información para registrar un nuevo cliente y su préstamo inicial.
-                  </DialogDescription>
-                </DialogHeader>
-                <AddClientForm onSave={handleAddLoan} onCancel={() => setIsAddDialogOpen(false)} />
-              </DialogContent>
-            </Dialog>
+            {showAddButton && (
+                <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                <DialogTrigger asChild>
+                    <Button>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Agregar Cliente
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[480px] grid-rows-[auto_1fr_auto] max-h-[90vh]">
+                    <DialogHeader>
+                    <DialogTitle>Agregar Nuevo Cliente</DialogTitle>
+                    <DialogDescription>
+                        Completa la información para registrar un nuevo cliente y su préstamo inicial.
+                    </DialogDescription>
+                    </DialogHeader>
+                    <AddClientForm onSave={handleAddLoan} onCancel={() => setIsAddDialogOpen(false)} />
+                </DialogContent>
+                </Dialog>
+            )}
         </div>
         <Input
           placeholder="Filtrar por nombre de cliente..."
