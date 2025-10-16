@@ -103,7 +103,7 @@ export function ClientsTable<TData extends Loan, TValue>({
                     Agregar Cliente
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[480px]">
+              <DialogContent className="sm:max-w-[480px] grid-rows-[auto_1fr_auto] max-h-[90vh]">
                 <DialogHeader>
                   <DialogTitle>Agregar Nuevo Cliente</DialogTitle>
                   <DialogDescription>
