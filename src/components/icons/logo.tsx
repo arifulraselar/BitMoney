@@ -9,10 +9,9 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
       {...props}
     >
       <g>
-        <path d="M50 0 L0 25 V75 L50 100 L100 75 V25 Z" fill="#d0006f" />
         <path d="M50 0 L100 25 L50 50 L0 25 Z" fill="#e0107f" />
-        <path d="M0 25 L50 50 V100 L0 75 Z" fill="#c0006f" />
-        <path d="M100 25 L50 50 V100 L100 75 Z" fill="#d0006f" />
+        <path d="M0 25 L50 50 L50 100 L0 75 Z" fill="#c0006f" />
+        <path d="M50 50 L100 25 L100 75 L50 100 Z" fill="#d0006f" />
       </g>
     </svg>
   );
