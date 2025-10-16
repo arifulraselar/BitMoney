@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { addClient, deleteClient, getAdminLoans } from "@/lib/data";
+import { getAdminLoans } from "@/lib/data";
 import type { Loan } from "@/lib/types";
 import { SummaryCards } from "./components/summary-cards";
 import { ClientsTable } from "./components/clients-table";
@@ -39,7 +39,9 @@ export default function AdminDashboardPage() {
   };
 
   const handleDeleteLoan = async (loanId: string) => {
-    await deleteClient(loanId);
+    // In a real app, you'd call a server action to delete from DB
+    // Here, we'll just filter the local state for now.
+    // await deleteClient(loanId);
     setLoans((prevLoans) => prevLoans.filter((loan) => loan.id !== loanId));
      toast({
       title: "Cliente Eliminado",

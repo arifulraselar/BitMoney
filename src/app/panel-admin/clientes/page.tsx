@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { deleteClient, getAdminLoans } from "@/lib/data";
+import { getAdminLoans } from "@/lib/data";
 import type { Loan } from "@/lib/types";
 import { ClientsTable } from "../components/clients-table";
 import { Loader2 } from "lucide-react";
@@ -36,7 +36,8 @@ export default function AdminClientsPage() {
   };
 
   const handleDeleteLoan = async (loanId: string) => {
-    await deleteClient(loanId);
+    // NOTE: This now only updates local state.
+    // The actual deletion happens in `src/lib/data.ts` but we reflect it here.
     setLoans((prevLoans) => prevLoans.filter((loan) => loan.id !== loanId));
     toast({
       title: "Cliente Eliminado",

@@ -120,7 +120,7 @@ export function ClientsTable<TData extends Loan, TValue>({
           onChange={(event) =>
             table.getColumn("clienteNombre")?.setFilterValue(event.target.value)
           }
-          className="max-w-sm"
+          className="mt-4 max-w-sm"
         />
       </CardHeader>
       <CardContent>

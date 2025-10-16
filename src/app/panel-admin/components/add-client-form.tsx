@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input"
 import type { Loan } from "@/lib/types"
 import { AddClientSchema, type AddClientSchemaType } from "@/lib/schemas"
 import { addClient } from "@/lib/data"
+import { useAuth } from "@/hooks/use-auth"
+import { useState } from "react"
 
 interface AddClientFormProps {
     onSave: (data: Loan) => void;
@@ -24,6 +26,8 @@ interface AddClientFormProps {
 
 export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
     const { toast } = useToast()
+    const { role } = useAuth();
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const form = useForm<AddClientSchemaType>({
         resolver: zodResolver(AddClientSchema),
@@ -36,17 +40,53 @@ export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
     })
 
     async function onSubmit(data: AddClientSchemaType) {
-        // In a real app, this would be a server action.
-        // Here we call a function that modifies our mock data source.
-        const newLoan = await addClient(data);
-        
-        onSave(newLoan)
-        toast({
-            title: "Cliente Agregado",
-            description: `El cliente ${data.clienteNombre} ha sido agregado exitosamente.`,
-        })
+        setIsSubmitting(true);
+        const hasPermissions = role === 'admin' || role === 'analista';
+
+        if (!hasPermissions) {
+            toast({
+                variant: "destructive",
+                title: "Acción no permitida",
+                description: "No tienes permisos para realizar esta acción.",
+            })
+            setIsSubmitting(false);
+            return;
+        }
+
+        try {
+            const newLoan = await addClient(data);
+            onSave(newLoan);
+            toast({
+                title: "Cliente Creado Exitosamente",
+                description: `Cliente: ${newLoan.clienteNombre}. Préstamo inicial por ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(newLoan.monto_prestado)}.`,
+            });
+        } catch (error: any) {
+            let description = "No pudimos crear el cliente. Intenta de nuevo.";
+            if (error.message === 'already-exists') {
+                description = "Ese correo electrónico ya está registrado.";
+                form.setError("clienteEmail", { message: description });
+            } else if (error.message === 'permission-denied') {
+                description = "No tienes permiso para crear clientes.";
+            } else if (error.message === 'invalid-argument') {
+                description = "Revisa los datos. Hay campos inválidos.";
+            }
+            
+            toast({
+                variant: "destructive",
+                title: "Error al crear cliente",
+                description: description,
+            })
+
+            if (error.message === 'already-exists') {
+                form.setFocus("clienteEmail");
+            }
+        } finally {
+            setIsSubmitting(false);
+        }
     }
     
+    const canSubmit = role === 'admin' || role === 'analista';
+
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -57,7 +97,7 @@ export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
                         <FormItem>
                             <FormLabel>Nombre del Cliente</FormLabel>
                             <FormControl>
-                                <Input placeholder="Juan Pérez" {...field} />
+                                <Input placeholder="Juan Pérez" {...field} disabled={isSubmitting} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -70,7 +110,7 @@ export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
                         <FormItem>
                             <FormLabel>Correo Electrónico</FormLabel>
                             <FormControl>
-                               <Input placeholder="juan.perez@example.com" {...field} />
+                               <Input placeholder="juan.perez@example.com" {...field} disabled={isSubmitting} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -83,7 +123,7 @@ export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
                         <FormItem>
                             <FormLabel>Empresa</FormLabel>
                             <FormControl>
-                               <Input placeholder="Innovatech" {...field} />
+                               <Input placeholder="Innovatech" {...field} disabled={isSubmitting} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -96,7 +136,7 @@ export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
                         <FormItem>
                             <FormLabel>Monto a Prestar</FormLabel>
                             <FormControl>
-                                <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)}/>
+                                <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} disabled={isSubmitting}/>
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -104,10 +144,12 @@ export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
                 />
 
                 <div className="flex justify-end gap-2 pt-4">
-                    <Button type="button" variant="outline" onClick={onCancel}>
+                    <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
                         Cancelar
                     </Button>
-                    <Button type="submit">Guardar Cliente</Button>
+                    <Button type="submit" disabled={isSubmitting || !canSubmit}>
+                        {isSubmitting ? "Guardando..." : "Guardar Cliente"}
+                    </Button>
                 </div>
             </form>
         </Form>

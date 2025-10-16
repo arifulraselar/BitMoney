@@ -78,19 +78,22 @@ let mockLoans: Loan[] = [
   },
 ];
 
-const mockUsers: { [key: string]: { role: 'admin' | 'client' } } = {
+const mockUsers: { [key: string]: { role: 'admin' | 'client' | 'analista' } } = {
   'admin@bitmoney.com': { role: 'admin' },
   'cliente@bitmoney.com': { role: 'client' },
+  'analista@bitmoney.com': { role: 'analista' },
 };
 
 // Simulate fetching user role
-export const getUserRole = async (email: string): Promise<'admin' | 'client' | null> => {
+export const getUserRole = async (email: string): Promise<'admin' | 'client' | 'analista' | null> => {
   console.log(`Fetching role for ${email}`);
   await new Promise(resolve => setTimeout(resolve, 500)); // Simulate network delay
   if (mockUsers[email]) {
     return mockUsers[email].role;
   }
   // Allow any other email to be a client for testing purposes
+  if (email.includes('analista')) return 'analista';
+  if (email.includes('admin')) return 'admin';
   if (email) return 'client';
   return null;
 };
@@ -124,29 +127,75 @@ export const getClientLoan = async (userId: string): Promise<{ loanData: Loan | 
 
 // Simulate adding a client to our mock database
 export const addClient = async (clientData: AddClientData): Promise<Loan> => {
-  console.log("Adding new client to mock DB:", clientData);
-  await new Promise(resolve => setTimeout(resolve, 500)); // Simulate network delay
+    console.log("Simulating Cloud Function 'adminCreateClient' with data:", clientData);
+    await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network and processing delay
 
-  const newLoan: Loan = {
-      id: `loan-${Math.random().toString(36).substring(2, 9)}`,
-      userId: clientData.clienteEmail, // Use email as userId for mock purposes
-      clienteNombre: clientData.clienteNombre,
-      clienteEmail: clientData.clienteEmail,
-      empresa: clientData.empresa,
-      monto_prestado: clientData.monto_prestado,
-      pago_quincenal: clientData.monto_prestado * 0.05, // Example calculation
-      total_a_pagar: clientData.monto_prestado * 1.2, // Example calculation
-      saldo_restante: clientData.monto_prestado * 1.2,
-      progreso_porcentaje: 0,
-      estatus: 'activo',
-      proximo_pago: new Date(new Date().setDate(new Date().getDate() + 15)).toISOString(),
-      historial_pagos: [],
-      tasa_interes_anual: 5.5, // Example
-      quincenas_restantes: 24 // Example
-  };
+    // 1. Evitar duplicados
+    const emailExists = mockLoans.some(loan => loan.clienteEmail.toLowerCase() === clientData.clienteEmail.toLowerCase());
+    if (emailExists) {
+        throw new Error('already-exists');
+    }
 
-  mockLoans.unshift(newLoan); // Add to the beginning of the array
-  return newLoan;
+    const { clienteNombre, clienteEmail, empresa, monto_prestado } = clientData;
+    const uid = `user-${Math.random().toString(36).substring(2, 11)}`;
+    const tasaMensual = 5; // default 5%
+    const plazoQuincenas = 12; // default 12
+
+    // Cálculos del préstamo
+    const tasaQuincenal = (tasaMensual / 100) / 2;
+    const pago = monto_prestado * (tasaQuincenal * Math.pow(1 + tasaQuincenal, plazoQuincenas)) / (Math.pow(1 + tasaQuincenal, plazoQuincenas) - 1);
+    const totalAPagar = pago * plazoQuincenas;
+    
+    // 2 & 3. Crear Auth user y doc en /users/{uid} (simulado)
+    const newUser = {
+        uid,
+        fullName: clienteNombre,
+        email: clienteEmail,
+        role: "cliente",
+        empresa,
+        status: "activo",
+        createdAt: new Date().toISOString(),
+        registeredBy: 'admin-uid-placeholder', // En una app real, sería context.auth.uid
+        hasLoan: true,
+    };
+    console.log("Simulating user creation:", newUser);
+    // En una app real, aquí se crearía el usuario en Firebase Auth y Firestore.
+    
+    // 4. Crear doc en loans/{uid} (simulado)
+    const newLoan: Loan = {
+        id: `loan-${uid}`,
+        userId: uid,
+        clienteNombre: clienteNombre,
+        clienteEmail: clienteEmail,
+        empresa: empresa,
+        monto_prestado: monto_prestado,
+        pago_quincenal: pago,
+        total_a_pagar: totalAPagar,
+        saldo_restante: totalAPagar,
+        progreso_porcentaje: 0,
+        estatus: 'activo',
+        proximo_pago: new Date(new Date().setDate(new Date().getDate() + 15)).toISOString(),
+        historial_pagos: [],
+        tasa_interes_anual: tasaMensual * 12,
+        quincenas_restantes: plazoQuincenas,
+    };
+
+    console.log("Simulating loan creation:", newLoan);
+    
+    // 5. Escribir auditoría (simulado)
+    const auditLog = {
+        actorUid: 'admin-uid-placeholder',
+        action: "create_client_with_loan",
+        target: uid,
+        payload: { email: clienteEmail, monto: monto_prestado },
+        ts: new Date().toISOString()
+    };
+    console.log("Simulating audit log write:", auditLog);
+
+    mockLoans.unshift(newLoan); // Add to the beginning of the array to appear first
+
+    // Respuesta simulada
+    return newLoan;
 };
 
 // Simulate deleting a client from our mock database
