@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input"
 import type { Loan } from "@/lib/types"
 import { AddClientSchema, type AddClientSchemaType } from "@/lib/schemas"
+import { addClient } from "@/lib/data"
 
 interface AddClientFormProps {
     onSave: (data: Loan) => void;
@@ -34,23 +35,10 @@ export function AddClientForm({ onSave, onCancel }: AddClientFormProps) {
         }
     })
 
-    function onSubmit(data: AddClientSchemaType) {
-        // In a real app, this would call a server action to create a new client and loan in the DB.
-        // Here, we'll simulate it.
-        const newLoan: Loan = {
-            id: `loan-${Math.random().toString(36).substring(2, 9)}`,
-            userId: data.clienteEmail,
-            ...data,
-            pago_quincenal: data.monto_prestado * 0.05, // Example calculation
-            total_a_pagar: data.monto_prestado * 1.2, // Example calculation
-            saldo_restante: data.monto_prestado * 1.2,
-            progreso_porcentaje: 0,
-            estatus: 'activo',
-            proximo_pago: new Date(new Date().setDate(new Date().getDate() + 15)).toISOString(),
-            historial_pagos: [],
-            tasa_interes_anual: 5.5, // Example
-            quincenas_restantes: 24 // Example
-        }
+    async function onSubmit(data: AddClientSchemaType) {
+        // In a real app, this would be a server action.
+        // Here we call a function that modifies our mock data source.
+        const newLoan = await addClient(data);
         
         onSave(newLoan)
         toast({

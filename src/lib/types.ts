@@ -1,4 +1,6 @@
 import type { User as FirebaseUser } from "firebase/auth";
+import { AddClientSchema } from "./schemas";
+import { z } from "zod";
 
 export interface User extends FirebaseUser {
   role?: 'admin' | 'client';
@@ -18,7 +20,7 @@ export type Loan = {
   clienteEmail:string;
   empresa: string;
   monto_prestado: number;
-  pago_quincenal?: number;
+  pago_quincenal: number | undefined;
   total_a_pagar: number;
   saldo_restante: number;
   progreso_porcentaje: number;
@@ -38,3 +40,5 @@ export type LoanAmortization = {
   saldo_restante: number;
   estatus: 'Pagado' | 'Pendiente' | 'Programado';
 };
+
+export type AddClientData = z.infer<typeof AddClientSchema>;

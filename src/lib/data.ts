@@ -1,4 +1,4 @@
-import type { Loan, Payment, LoanAmortization } from "./types";
+import type { Loan, Payment, LoanAmortization, AddClientData } from "./types";
 
 const mockPayments: Payment[] = [
   { id: 'pay1', fecha: '2024-05-15T12:00:00Z', monto: 250, folio: 'PAY-001' },
@@ -120,4 +120,31 @@ export const getClientLoan = async (userId: string): Promise<{ loanData: Loan | 
   }
 
   return { loanData: null, amortizationData: [] };
+};
+
+// Simulate adding a client to our mock database
+export const addClient = async (clientData: AddClientData): Promise<Loan> => {
+  console.log("Adding new client to mock DB:", clientData);
+  await new Promise(resolve => setTimeout(resolve, 500)); // Simulate network delay
+
+  const newLoan: Loan = {
+      id: `loan-${Math.random().toString(36).substring(2, 9)}`,
+      userId: clientData.clienteEmail, // Use email as userId for mock purposes
+      clienteNombre: clientData.clienteNombre,
+      clienteEmail: clientData.clienteEmail,
+      empresa: clientData.empresa,
+      monto_prestado: clientData.monto_prestado,
+      pago_quincenal: clientData.monto_prestado * 0.05, // Example calculation
+      total_a_pagar: clientData.monto_prestado * 1.2, // Example calculation
+      saldo_restante: clientData.monto_prestado * 1.2,
+      progreso_porcentaje: 0,
+      estatus: 'activo',
+      proximo_pago: new Date(new Date().setDate(new Date().getDate() + 15)).toISOString(),
+      historial_pagos: [],
+      tasa_interes_anual: 5.5, // Example
+      quincenas_restantes: 24 // Example
+  };
+
+  mockLoans.unshift(newLoan); // Add to the beginning of the array
+  return newLoan;
 };
