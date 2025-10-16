@@ -29,6 +29,10 @@ export default function AdminClientsPage() {
     );
   };
 
+  const handleAddLoan = (newLoan: Loan) => {
+    setLoans((prevLoans) => [newLoan, ...prevLoans]);
+  };
+
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
@@ -46,6 +50,7 @@ export default function AdminClientsPage() {
         columns={columns} 
         data={loans}
         onUpdateLoan={handleUpdateLoan}
+        onAddLoan={handleAddLoan}
         title="Todos los Clientes"
         description="Una lista completa de todos los clientes y sus préstamos."
       />

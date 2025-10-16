@@ -26,7 +26,16 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import type { Loan } from "@/lib/types"
+import { AddClientForm } from "./add-client-form"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -34,6 +43,7 @@ interface DataTableProps<TData, TValue> {
   title?: string
   description?: string
   onUpdateLoan?: (loan: TData) => void;
+  onAddLoan?: (loan: TData) => void;
 }
 
 export function ClientsTable<TData extends Loan, TValue>({
@@ -42,11 +52,13 @@ export function ClientsTable<TData extends Loan, TValue>({
   title = "Clientes",
   description = "Administra y visualiza todos tus clientes.",
   onUpdateLoan,
+  onAddLoan,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
   )
+  const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
 
   const table = useReactTable({
     data,
@@ -66,6 +78,13 @@ export function ClientsTable<TData extends Loan, TValue>({
     }
   })
 
+  const handleAddLoan = (newLoan: Loan) => {
+    if (onAddLoan) {
+      onAddLoan(newLoan as TData);
+    }
+    setIsAddDialogOpen(false);
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -74,10 +93,23 @@ export function ClientsTable<TData extends Loan, TValue>({
                 <CardTitle>{title}</CardTitle>
                 <CardDescription>{description}</CardDescription>
             </div>
-            <Button>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Agregar Cliente
-            </Button>
+            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+              <DialogTrigger asChild>
+                <Button>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Agregar Cliente
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[480px]">
+                <DialogHeader>
+                  <DialogTitle>Agregar Nuevo Cliente</DialogTitle>
+                  <DialogDescription>
+                    Completa la información para registrar un nuevo cliente y su préstamo inicial.
+                  </DialogDescription>
+                </DialogHeader>
+                <AddClientForm onSave={handleAddLoan} onCancel={() => setIsAddDialogOpen(false)} />
+              </DialogContent>
+            </Dialog>
         </div>
         <Input
           placeholder="Filtrar por nombre de cliente..."

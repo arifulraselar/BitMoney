@@ -30,6 +30,10 @@ export default function AdminDashboardPage() {
     );
   };
 
+  const handleAddLoan = (newLoan: Loan) => {
+    setLoans((prevLoans) => [newLoan, ...prevLoans]);
+  };
+
 
   if (loading) {
     return (
@@ -49,6 +53,7 @@ export default function AdminDashboardPage() {
         columns={columns} 
         data={loans}
         onUpdateLoan={handleUpdateLoan}
+        onAddLoan={handleAddLoan}
         title="Clientes Recientes"
         description="Un resumen de los préstamos y clientes más recientes."
       />

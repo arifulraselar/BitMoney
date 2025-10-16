@@ -9,10 +9,19 @@ export type LoginSchemaType = z.infer<typeof LoginSchema>;
 
 export const EditLoanSchema = z.object({
   monto_prestado: z.number().positive({ message: "El monto debe ser un número positivo." }),
-  pago_quincenal: z.number().positive({ message: "El pago debe ser un número positivo." }),
+  pago_quincenal: z.number().optional(),
   estatus: z.enum(["activo", "pagado", "atrasado"], {
     errorMap: () => ({ message: "Por favor, selecciona un estado válido." }),
   }),
 });
 
 export type EditLoanSchemaType = z.infer<typeof EditLoanSchema>;
+
+export const AddClientSchema = z.object({
+  clienteNombre: z.string().min(3, { message: "El nombre debe tener al menos 3 caracteres." }),
+  clienteEmail: z.string().email({ message: "Por favor, introduce un correo válido." }),
+  empresa: z.string().min(2, { message: "El nombre de la empresa es requerido." }),
+  monto_prestado: z.number().positive({ message: "El monto debe ser mayor a cero." }),
+});
+
+export type AddClientSchemaType = z.infer<typeof AddClientSchema>;
