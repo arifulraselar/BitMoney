@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import axios from "axios";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -11,15 +12,27 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/use-auth";
 import { LoginSchema, type LoginSchemaType } from "@/lib/schemas";
 import { Logo } from "@/components/icons/logo";
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { signIn } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [initAdmin, setInitAdmin] = useState(false);
+
+   useEffect(() => {
+    const initAdmin = async () => {
+      try {
+        const res = await axios.get("/api/init-admin");
+        console.log(res.data.message);
+        setInitAdmin(true);
+      } catch (err) {
+        console.error("Init error:", err);
+      }
+    };
+    initAdmin();
+  }, []);
 
   const form = useForm<LoginSchemaType>({
     resolver: zodResolver(LoginSchema),
@@ -32,13 +45,14 @@ export default function LoginPage() {
   async function onSubmit(data: LoginSchemaType) {
     setIsLoading(true);
     try {
-      const user = await signIn(data);
+      const user = await axios.post("/api/login", data).then((res) => res.data);
+      localStorage.setItem("bitmoney_mx_user", JSON.stringify(user.data));
       toast({
         title: "Inicio de sesión exitoso",
         description: "Bienvenido a Bitmoney.mx.",
       });
 
-      if (user.role === 'admin') {
+      if (user.data.role === 'admin') {
         router.push("/panel-admin");
       } else {
         // Find a loan for the client to redirect to the client panel
