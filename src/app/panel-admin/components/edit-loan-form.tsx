@@ -36,9 +36,9 @@ export function EditLoanForm({ loan, onSave, onCancel }: EditLoanFormProps) {
     const form = useForm<EditLoanSchemaType>({
         resolver: zodResolver(EditLoanSchema),
         defaultValues: {
-            monto_prestado: loan.monto_prestado,
-            pago_quincenal: loan.pago_quincenal ?? 0,
-            estatus: loan.estatus,
+            loanAmount: loan.loanAmount,
+            fortnightlyPayment: loan.fortnightlyPayment ?? 0,
+            status: loan.status,
         }
     })
 
@@ -60,7 +60,7 @@ export function EditLoanForm({ loan, onSave, onCancel }: EditLoanFormProps) {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField
                     control={form.control}
-                    name="monto_prestado"
+                    name="loanAmount"
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Monto Prestado</FormLabel>
@@ -73,7 +73,7 @@ export function EditLoanForm({ loan, onSave, onCancel }: EditLoanFormProps) {
                 />
                 <FormField
                     control={form.control}
-                    name="pago_quincenal"
+                    name="fortnightlyPayment"
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Pago Quincenal</FormLabel>
@@ -86,7 +86,7 @@ export function EditLoanForm({ loan, onSave, onCancel }: EditLoanFormProps) {
                 />
                 <FormField
                     control={form.control}
-                    name="estatus"
+                    name="status"
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Estatus del Préstamo</FormLabel>
@@ -97,9 +97,10 @@ export function EditLoanForm({ loan, onSave, onCancel }: EditLoanFormProps) {
                                 </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                    <SelectItem value="activo">Activo</SelectItem>
-                                    <SelectItem value="pagado">Pagado</SelectItem>
-                                    <SelectItem value="atrasado">Atrasado</SelectItem>
+                                   <SelectItem value="active">Active</SelectItem>
+                                    <SelectItem value="paid">Paid</SelectItem>
+                                    <SelectItem value="overdue">Overdue</SelectItem>
+
                                 </SelectContent>
                             </Select>
                             <FormMessage />

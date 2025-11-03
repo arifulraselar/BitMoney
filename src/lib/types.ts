@@ -26,7 +26,7 @@ export type Loan = {
   total_a_pagar: number; // Needs to be calculated
   saldo_restante: number; // Corresponds to saldo_pendiente
   progreso_porcentaje: number; // Needs to be calculated
-  estatus: 'activo' | 'pagado' | 'atrasado'; // Corresponds to status
+  status: 'active' | 'paid' | 'overdue'; // Corresponds to status
   fecha_inicio: string; // Corresponds to created_at
   proximo_pago: string; // Needs to be calculated
   historial_pagos: Payment[];
@@ -35,13 +35,13 @@ export type Loan = {
 };
 
 export type LoanAmortization = {
-  pago_numero: number;
-  fecha_limite: string;
-  monto: number;
-  interes: number;
-  capital: number;
-  saldo_restante: number;
-  estatus: 'Pagado' | 'Pendiente' | 'Programado';
+  paymentNumber: number;
+  dueDate: string;
+  amount: number;
+  interest: number;
+  principal: number;
+  remainingBalance: number;
+  status: 'Paid' | 'Pending' | 'Scheduled';
 };
 
 export type AddClientData = z.infer<typeof AddClientSchema>;

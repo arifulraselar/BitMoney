@@ -85,6 +85,7 @@ export function ClientsTable<TData extends Loan, TValue>({
         onRegisterPayment,
     }
   })
+  console.log("table data:", data);
 
   const handleAddLoan = (newLoan: Loan) => {
     if (onAddLoan) {

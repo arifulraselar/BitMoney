@@ -12,13 +12,28 @@ export default function AdminReportsPage() {
   const [loans, setLoans] = useState<Loan[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
     const fetchLoans = async () => {
-      setLoading(true);
-      const loansData = await getAdminLoans();
-      setLoans(loansData);
-      setLoading(false);
-    };
+  try {
+    setLoading(true);
+
+    const res = await fetch("/api/all-clients");
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || "Failed to fetch clients");
+    }
+
+    // Firestore থেকে আসা data.data হচ্ছে মূল ক্লায়েন্ট লিস্ট
+    setLoans(data.data || []);
+  } catch (error) {
+    console.error("Error fetching clients:", error);
+    setLoans([]); // fallback
+  } finally {
+    setLoading(false);
+  }
+};
+
+  useEffect(() => {
     fetchLoans();
   }, []);
 

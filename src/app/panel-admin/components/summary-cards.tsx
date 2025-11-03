@@ -13,18 +13,18 @@ interface SummaryCardsProps {
 
 export function SummaryCards({ loans }: SummaryCardsProps) {
   const summary = useMemo(() => {
-    const activeLoans = loans.filter(loan => loan.estatus === 'activo' || loan.estatus === 'atrasado');
-    const carteraActiva = activeLoans.reduce((acc, loan) => acc + loan.saldo_restante, 0);
+    const activeLoans = loans.filter(loan => loan.status === 'active' || loan.status === 'overdue');
+    const carteraActiva = activeLoans.reduce((acc, loan) => acc + loan.loanAmount, 0);
     
-    const clientesActivos = new Set(activeLoans.map(loan => loan.userId)).size;
+    const clientesActivos = new Set(activeLoans.map(loan => loan.uid)).size;
 
     const ingresosInteresMes = loans
-      .flatMap(loan => loan.historial_pagos)
-      .filter(payment => payment.interes && isThisMonth(parseISO(payment.fecha)))
-      .reduce((acc, payment) => acc + (payment.interes || 0), 0);
+      .flatMap(loan => loan.payments)
+      .filter(payment => payment?.amountToInterest && isThisMonth(parseISO(payment.date)))
+      .reduce((acc, payment) => acc + (payment?.amountToInterest || 0), 0);
 
     const totalLoansActivos = activeLoans.length;
-    const loansAtrasados = loans.filter(loan => loan.estatus === 'atrasado').length;
+    const loansAtrasados = loans.filter(loan => loan.status === 'overdue').length;
     const morosidad = totalLoansActivos > 0 ? (loansAtrasados / totalLoansActivos) * 100 : 0;
 
     return { carteraActiva, clientesActivos, ingresosInteresMes, morosidad };

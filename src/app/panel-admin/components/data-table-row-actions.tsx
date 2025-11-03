@@ -33,6 +33,8 @@ import {
 import type { Loan, Payment } from "@/lib/types"
 import { EditLoanForm } from "./edit-loan-form"
 import { RegisterPaymentForm } from "./register-payment-form"
+import  axios  from 'axios';
+import { ca } from "date-fns/locale"
 
 
 interface DataTableRowActionsProps<TData> {
@@ -55,26 +57,59 @@ export function DataTableRowActions<TData extends Loan>({
     onRegisterPayment?: (loanId: string, payment: Omit<Payment, 'id' | 'capital' | 'interes' | 'folio'>) => void;
   };
 
-  const handleUpdate = (updatedLoan: Loan) => {
+  const handleUpdate = async(updatedLoan: Loan) => {
+    try{
+      const res = await axios.patch("/api/update-client", {
+      uid: updatedLoan.uid,
+      loanAmount: updatedLoan.loanAmount,
+      fortnightlyPayment: updatedLoan.fortnightlyPayment,
+      status: updatedLoan.status,
+    });
+    console.log("Updated loan:", updatedLoan);
     if (meta.onUpdateLoan) {
       meta.onUpdateLoan(updatedLoan as TData);
     }
     setIsEditDialogOpen(false);
   }
+  catch(error){
+    console.error("Error updating loan:", error); 
+  }
+  }
 
-  const handleDelete = () => {
+  const handleDelete =async() => {
+    try{
+      console.log("Deleting client with UID:", loan.uid);
+    // ✅ সার্ভারে DELETE রিকোয়েস্ট পাঠাও
+    const response = await axios.delete("/api/delete-client", {
+      data: { uid: loan.uid },
+    });
     if (meta.onDeleteLoan) {
-        meta.onDeleteLoan(loan.id);
+        meta.onDeleteLoan(loan.uid);
     }
     setIsDeleteDialogOpen(false);
   }
+  catch(error){
+    console.error("Error deleting client:", error); 
+  }
+  }
 
-  const handlePayment = (paymentData: Omit<Payment, 'id' | 'capital' | 'interes' | 'folio'>) => {
+  const handlePayment =async (paymentData: Omit<Payment, 'id' | 'capital' | 'interes' | 'folio'>) => {
+   
+    try{
+        const res = await axios.post("/api/add-payment", {
+      uid: loan.uid,
+      paymentAmount: paymentData.monto,
+      date: paymentData.fecha, // "2025-11-03"
+    });
+    console.log("Registering payment for loan ID:", loan.id, paymentData);
     if (meta.onRegisterPayment) {
         meta.onRegisterPayment(loan.id, paymentData);
     }
     setIsPaymentDialogOpen(false);
   }
+  catch(error){
+    console.error("Error registering payment:", error); 
+  }}
 
   return (
     <>
@@ -94,7 +129,7 @@ export function DataTableRowActions<TData extends Loan>({
               <DialogTrigger asChild onSelect={() => setIsEditDialogOpen(true)}>
                 <DropdownMenuItem>Editar Préstamo</DropdownMenuItem>
               </DialogTrigger>
-              <DropdownMenuItem onSelect={() => setIsPaymentDialogOpen(true)} disabled={loan.estatus === 'pagado'}>
+              <DropdownMenuItem onSelect={() => setIsPaymentDialogOpen(true)} disabled={loan.status === 'paid'}>
                   Registrar Pago
               </DropdownMenuItem>
               <DropdownMenuSeparator />

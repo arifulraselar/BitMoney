@@ -35,23 +35,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setLoading(false);
     };
     unsubscribe(); // check on mount
-
-    // To use real Firebase Auth, uncomment the following:
-    /*
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        const userRole = await getUserRole(firebaseUser.email || '');
-        const appUser: User = { ...firebaseUser, role: userRole || undefined };
-        setUser(appUser);
-        setRole(userRole);
-      } else {
-        setUser(null);
-        setRole(null);
-      }
-      setLoading(false);
-    });
-    return () => unsubscribe();
-    */
   }, []);
 
   const signIn = async (data: LoginSchemaType) => {
@@ -59,12 +42,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // This is a mock sign-in.
     // Replace with signInWithEmailAndPassword for real Firebase auth.
     try {
-        const userRole = await getUserRole(data.email);
+        const userRole = data.role;
         if (!userRole) {
             throw new Error("Usuario no encontrado o rol no asignado.");
         }
         const mockUser: User = {
-            uid: data.email, // using email as uid for mock
+            uid: data.uid, // using email as uid for mock
             email: data.email,
             displayName: data.email.split('@')[0],
             role: userRole,
@@ -81,23 +64,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } finally {
         setLoading(false);
     }
-
-    // To use real Firebase Auth, uncomment the following:
-    /*
-    try {
-        const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
-        const firebaseUser = userCredential.user;
-        const userRole = await getUserRole(firebaseUser.email || '');
-        const appUser: User = { ...firebaseUser, role: userRole || undefined };
-        setUser(appUser);
-        setRole(userRole);
-        setLoading(false);
-        return userCredential;
-    } catch (error) {
-        setLoading(false);
-        throw error;
-    }
-    */
   };
 
   const signOut = async () => {

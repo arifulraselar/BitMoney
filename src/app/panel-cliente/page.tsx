@@ -10,6 +10,7 @@ import { PaymentHistory } from "./components/payment-history";
 import { LoanSummary } from "./components/loan-summary";
 import { AmortizationTable } from "./components/amortization-table";
 import { Logo } from "@/components/icons/logo";
+import  axios from 'axios';
 
 export default function ClientDashboardPage() {
   const { user } = useAuth();
@@ -17,16 +18,38 @@ export default function ClientDashboardPage() {
   const [amortization, setAmortization] = useState<LoanAmortization[]>([]);
   const [loading, setLoading] = useState(true);
 
+
+    const fetchLoanData = async () => {
+  try {
+    setLoading(true);
+
+     const res = await axios.get(`/api/client/${user.uid}`);
+
+    if (!res.data.success) {
+      throw new Error( "Failed to fetch clients");
+    }
+
+    // Firestore থেকে আসা data.data হচ্ছে মূল ক্লায়েন্ট লিস্ট
+    setLoan(res.data.data || []);
+    setAmortization(res.data.data.payments || []);
+  } catch (error) {
+    console.error("Error fetching clients:", error);
+  } finally {
+    setLoading(false);
+  }
+};
+
   useEffect(() => {
     if (user) {
-      const fetchLoanData = async () => {
-        setLoading(true);
-        // In a real app, this would fetch from Firestore based on user.uid
-        const { loanData, amortizationData } = await getClientLoan(user.uid);
-        setLoan(loanData);
-        setAmortization(amortizationData);
-        setLoading(false);
-      };
+      // const fetchLoanData = async () => {
+      //   setLoading(true);
+      //   // In a real app, this would fetch from Firestore based on user.uid
+      //   const { loanData, amortizationData } = await getClientLoan(user.uid);
+      //   console.log("Fetched loan data:", amortizationData);
+      //  // setLoan(loanData);
+      //   setAmortization(amortizationData);
+      //   setLoading(false);
+      // };
       fetchLoanData();
     }
   }, [user]);
@@ -63,7 +86,7 @@ export default function ClientDashboardPage() {
         </div>
         <div className="text-right text-sm">
           <p className="font-medium text-foreground">Cliente: {loan.clienteNombre}</p>
-          <p className="text-muted-foreground">ID Préstamo: {loan.id.toUpperCase()}</p>
+          <p className="text-muted-foreground">ID Préstamo: {loan.uid?.toUpperCase()}</p>
         </div>
       </header>
 

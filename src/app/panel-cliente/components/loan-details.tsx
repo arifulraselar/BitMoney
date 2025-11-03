@@ -13,23 +13,23 @@ interface LoanDetailsProps {
 
 export function LoanDetails({ loan }: LoanDetailsProps) {
   
-  const totalQuincenas = loan.historial_pagos.length + loan.quincenas_restantes;
-  const quincenasPagadas = loan.historial_pagos.length;
+  const totalQuincenas = loan.payments.length + loan.loanAmount;
+  const quincenasPagadas = loan.payments.length;
 
   const progressMetrics = [
     {
         title: "Saldo Pagado",
-        value: formatCurrency(loan.total_a_pagar - loan.saldo_restante),
+        value: formatCurrency(loan.loanAmount - loan.termInFortnights),
         icon: PiggyBank
     },
     {
         title: "Saldo Restante",
-        value: formatCurrency(loan.saldo_restante),
+        value: formatCurrency(loan.interestRate),
         icon: Banknote
     },
     {
         title: "Próximo Pago",
-        value: loan.estatus === 'pagado' ? 'N/A' : formatDate(loan.proximo_pago),
+        value: loan.status === 'paid' ? 'N/A' : formatDate(loan?.startDate),
         icon: CalendarClock
     },
     {
@@ -48,13 +48,13 @@ export function LoanDetails({ loan }: LoanDetailsProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Progress value={loan.progreso_porcentaje} className="w-full" />
+            <Progress value={loan.interestRate} className="w-full" />
             <div className="mt-2 flex justify-between text-sm">
                 <span className="text-muted-foreground">
                     Pagado {quincenasPagadas} de {totalQuincenas} quincenas
                 </span>
                 <span className="text-foreground font-medium">
-                {loan.progreso_porcentaje.toFixed(2)}% completado
+                {loan.interestRate?.toFixed(2)}% completado
                 </span>
             </div>
           </div>

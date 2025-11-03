@@ -14,8 +14,10 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { LoginSchema, type LoginSchemaType } from "@/lib/schemas";
 import { Logo } from "@/components/icons/logo";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function LoginPage() {
+  const { signIn } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
@@ -43,6 +45,7 @@ export default function LoginPage() {
   });
 
   async function onSubmit(data: LoginSchemaType) {
+      console.log("Submitting form with data:", data)
     setIsLoading(true);
     try {
       const user = await axios.post("/api/login", data).then((res) => res.data);
@@ -51,6 +54,8 @@ export default function LoginPage() {
         title: "Inicio de sesión exitoso",
         description: "Bienvenido a Bitmoney.mx.",
       });
+
+      await signIn({ email: user.data.email, role: user.data.role, uid: user.id });
 
       if (user.data.role === 'admin') {
         router.push("/panel-admin");

@@ -13,32 +13,32 @@ interface FinancialIndicatorsProps {
 
 export function FinancialIndicators({ loans }: FinancialIndicatorsProps) {
   const indicators = useMemo(() => {
-    const montoPrestadoTotal = loans.reduce((acc, loan) => acc + loan.monto_prestado, 0);
+    const montoPrestadoTotal = loans.reduce((acc, loan) => acc + loan.loanAmount, 0);
 
     const interesGeneradoHistorico = loans
-      .flatMap(loan => loan.historial_pagos)
-      .reduce((acc, payment) => acc + (payment.interes || 0), 0);
+      .flatMap(loan => loan.payments)
+      .reduce((acc, payment) => acc + (payment.amountToInterest || 0), 0);
 
     const pagosRecibidosMes = loans
-      .flatMap(loan => loan.historial_pagos)
-      .filter(payment => isThisMonth(parseISO(payment.fecha)))
-      .reduce((acc, payment) => acc + payment.monto, 0);
+      .flatMap(loan => loan.payments)
+      .filter(payment => isThisMonth(parseISO(payment.date)))
+      .reduce((acc, payment) => acc + payment.paymentAmount, 0);
       
     const montoEnMora = loans
-        .filter(loan => loan.estatus === 'atrasado')
+        .filter(loan => loan.status === 'overdue')
         .reduce((acc, loan) => acc + (loan.pago_quincenal || 0), 0);
     
     // Simulación simple para la tasa de recuperación.
     const pagosEsperados = loans
-        .filter(l => l.estatus !== 'pagado')
-        .reduce((acc, loan) => acc + (loan.pago_quincenal || 0) * loan.historial_pagos.length, 0);
+        .filter(l => l.status !== 'paid')
+        .reduce((acc, loan) => acc + (loan.pago_quincenal || 0) * loan.payments.length, 0);
     const pagosRecibidos = loans
-        .filter(l => l.estatus !== 'pagado')
-        .reduce((acc, loan) => acc + loan.historial_pagos.reduce((pAcc, p) => pAcc + p.monto, 0), 0);
+        .filter(l => l.status !== 'paid')
+        .reduce((acc, loan) => acc + loan.payments.reduce((pAcc, p) => pAcc + p.monto, 0), 0);
     const tasaRecuperacion = pagosEsperados > 0 ? (pagosRecibidos / pagosEsperados) * 100 : 100;
 
     const interesPromedio = loans.length > 0
-        ? loans.reduce((acc, loan) => acc + (loan.tasa_interes_anual / 12), 0) / loans.length
+        ? loans.reduce((acc, loan) => acc + (loan.interestRate / 12), 0) / loans.length
         : 0;
 
 

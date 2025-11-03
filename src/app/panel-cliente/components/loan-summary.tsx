@@ -14,19 +14,19 @@ export function LoanSummary({ loan }: LoanSummaryProps) {
   const metrics = [
     {
       title: "Monto Prestado",
-      value: formatCurrency(loan.monto_prestado),
+      value: formatCurrency(loan.loanAmount),
       icon: DollarSign,
       description: null
     },
     {
       title: "Pago Quincenal",
-      value: formatCurrency(loan.pago_quincenal),
+      value: formatCurrency(loan.fortnightlyPayment),
       icon: Calendar,
-      description: `Incluye ${loan.tasa_interes_anual}% de interés...`
+      description: `Incluye ${loan.interestRate}% de interés...`
     },
     {
       title: "Total a Pagar",
-      value: formatCurrency(loan.total_a_pagar),
+      value: formatCurrency(loan.loanAmount + (loan.loanAmount * loan.interestRate) / 100),
       icon: Landmark,
       description: null
     },

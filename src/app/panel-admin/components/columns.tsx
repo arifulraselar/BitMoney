@@ -10,17 +10,17 @@ import type { Loan } from "@/lib/types"
 
 import { DataTableRowActions } from "./data-table-row-actions"
 
-const getStatusVariant = (status: Loan['estatus']) => {
-    switch (status) {
-      case 'activo':
-        return 'default';
-      case 'pagado':
-        return 'secondary';
-      case 'atrasado':
-        return 'destructive';
-      default:
-        return 'outline';
-    }
+const getStatusVariant = (status: Loan['status']) => {
+  switch (status) {
+    case 'active':
+      return 'default';
+    case 'paid':
+      return 'secondary';
+    case 'overdue':
+      return 'destructive';
+    default:
+      return 'outline';
+  }
 };
 
 export const columns: ColumnDef<Loan>[] = [
@@ -41,8 +41,8 @@ export const columns: ColumnDef<Loan>[] = [
       const loan = row.original as Loan;
       return (
         <div>
-          <div className="font-medium">{loan.clienteNombre}</div>
-          <div className="text-sm text-muted-foreground">{loan.clienteEmail}</div>
+          <div className="font-medium">{loan.clientName}</div>
+          <div className="text-sm text-muted-foreground">{loan.email}</div>
         </div>
       )
     }
@@ -50,14 +50,22 @@ export const columns: ColumnDef<Loan>[] = [
   {
     accessorKey: "empresa",
     header: "Empresa",
+     cell: ({ row }) => {
+      const loan = row.original as Loan;
+      return (
+        <div>
+          <div className="font-medium">{loan.company}</div>
+        </div>
+      )
+    }
   },
   {
     accessorKey: "estatus",
     header: "Estatus del Préstamo",
     cell: ({ row }) => (
       <div className="capitalize">
-        <Badge variant={getStatusVariant(row.getValue("estatus"))}>
-            {row.getValue("estatus")}
+        <Badge variant={getStatusVariant(row.original.status)}>
+            {row.original.status}
         </Badge>
       </div>
     ),
@@ -76,8 +84,9 @@ export const columns: ColumnDef<Loan>[] = [
         </div>
     ),
     cell: ({ row }) => {
-      const amount = parseFloat(row.getValue("monto_prestado"))
-      return <div className="text-right font-medium">{formatCurrency(amount)}</div>
+      //const amount = parseFloat(row.getValue("loanAmount"))
+      console.log("Formatting amount:", row.original.loanAmount);
+      return <div className="text-right font-medium">{formatCurrency(row.original.loanAmount)}</div>
     },
   },
   {
@@ -86,7 +95,7 @@ export const columns: ColumnDef<Loan>[] = [
     cell: ({ row }) => {
       const loan = row.original as Loan;
       if (loan.estatus === 'pagado') return <div className="text-center">-</div>;
-      return <div>{formatDate(loan.proximo_pago)}</div>
+      return <div>{formatDate(loan.startDate)}</div>
     }
   },
   {

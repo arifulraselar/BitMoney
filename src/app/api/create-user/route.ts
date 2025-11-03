@@ -3,18 +3,36 @@ import { authAdmin, dbAdmin } from "@/lib/firebase-admin";
 
 export async function POST(req: Request) {
   try {
-    const { email, password, role } = await req.json();
+    const {clientName, clientEmail, password, company, loanAmount, startDate, termInFortnights, interestRate} = await req.json();
+
+    // Check if any required field is missing
+    if (!clientName || !clientEmail || !password || !company || !loanAmount || !startDate || !termInFortnights || !interestRate) {
+      return NextResponse.json(
+        { success: false, error: "All fields are required" },
+        { status: 400 }
+      );
+    }
 
     // নতুন ইউজার তৈরি করো
     const userRecord = await authAdmin.createUser({
-      email,
+      email: clientEmail,
       password,
     });
 
-    // Firestore এ ইউজার তথ্য সংরক্ষণ করো
-    await dbAdmin.collection("users").doc(userRecord.uid).set({
-      email,
-      role,
+    const userCollection = dbAdmin.collection("bitpay").doc("user");
+   // Firestore এ ইউজার তথ্য সংরক্ষণ করো
+    await userCollection.collection("id").doc(userRecord.uid).set({
+      clientName,
+      email: clientEmail, 
+      password,
+      role: "client",
+      status: 'active',
+      company, 
+      loanAmount, 
+      startDate, 
+      termInFortnights,
+      fortnightlyPayment: loanAmount / termInFortnights, 
+      interestRate,
       createdAt: new Date(),
     });
 
